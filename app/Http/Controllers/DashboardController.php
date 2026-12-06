@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LaporanBulanan;
 use App\Models\Pegawai;
 use App\Models\RefStatusKepegawaian;
 use App\Models\Sekolah;
@@ -27,11 +28,20 @@ class DashboardController extends Controller
             $jumlahPegawai = Pegawai::count();
         }
 
+        $laporanAktif = null;
+        if ($user->hasRole('operator_sekolah') && $user->sekolah) {
+            $laporanAktif = LaporanBulanan::where('sekolah_id', $user->sekolah->id)
+                ->whereHas('periode', fn ($q) => $q->where('status', 'dibuka'))
+                ->with('periode')
+                ->first();
+        }
+
         return view('dashboard', [
             'peran' => $peran,
             'jumlahSekolah' => $jumlahSekolah,
             'jumlahPegawai' => $jumlahPegawai,
             'jumlahPegawaiPerStatus' => $jumlahPegawaiPerStatus,
+            'laporanAktif' => $laporanAktif,
         ]);
     }
 }

@@ -85,9 +85,18 @@
                 @else
                     <p class="mt-1 text-sm text-ink-500">Akun ini belum dihubungkan ke sekolah manapun. Hubungi admin.</p>
                 @endif
-                <p class="mt-4 text-sm text-ink-500">
-                    Formulir laporan bulanan akan tersedia di tahap pengembangan berikutnya.
-                </p>
+
+                @if ($laporanAktif)
+                    <div class="mt-4 flex items-center justify-between rounded border border-border p-3">
+                        <div>
+                            <p class="text-sm text-ink-500">Laporan periode {{ $laporanAktif->periode->label() }}</p>
+                            <x-badge :status="$laporanAktif->status" class="mt-1" />
+                        </div>
+                        <x-button href="{{ route('sekolah-saya.laporan.show', $laporanAktif->id) }}" variant="secondary">Isi Laporan</x-button>
+                    </div>
+                @elseif ($sekolah)
+                    <p class="mt-4 text-sm text-ink-500">Belum ada periode yang dibuka oleh Korwil saat ini.</p>
+                @endif
             </x-card>
         @endrole
 

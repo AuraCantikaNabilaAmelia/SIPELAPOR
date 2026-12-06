@@ -38,4 +38,9 @@ class Sekolah extends Model
     {
         return $this->hasMany(RiwayatJabatan::class);
     }
+
+    public function laporanBulanan(): HasMany
+    {
+        return $this->hasMany(LaporanBulanan::class);
+    }
 }

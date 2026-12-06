@@ -2,7 +2,9 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImporPegawaiController;
+use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RiwayatJabatanController;
@@ -72,8 +74,8 @@ Route::middleware('auth')->group(function () {
 
     // Halaman operator Korwil.
     Route::middleware('role:operator_korwil')->prefix('korwil')->name('korwil.')->group(function () {
-        Route::get('/periode', [StubController::class, 'show'])->name('periode')
-            ->defaults('judul', 'Kelola Periode');
+        Route::get('/periode', [PeriodeController::class, 'index'])->name('periode');
+        Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
         Route::get('/monitoring', [StubController::class, 'show'])->name('monitoring')
             ->defaults('judul', 'Monitoring Setor Laporan');
         Route::get('/validasi', [StubController::class, 'show'])->name('validasi')
@@ -96,8 +98,13 @@ Route::middleware('auth')->group(function () {
 
     // Halaman operator sekolah.
     Route::middleware('role:operator_sekolah')->prefix('sekolah-saya')->name('sekolah-saya.')->group(function () {
-        Route::get('/laporan', [StubController::class, 'show'])->name('laporan')
-            ->defaults('judul', 'Laporan Bulanan');
+        Route::get('/laporan', [LaporanBulananController::class, 'index'])->name('laporan');
+        Route::get('/laporan/{laporan}', [LaporanBulananController::class, 'show'])->name('laporan.show');
+        Route::put('/laporan/{laporan}/siswa', [LaporanBulananController::class, 'updateSiswa'])->name('laporan.siswa');
+        Route::put('/laporan/{laporan}/agama', [LaporanBulananController::class, 'updateAgama'])->name('laporan.agama');
+        Route::put('/laporan/{laporan}/pegawai', [LaporanBulananController::class, 'updatePegawai'])->name('laporan.pegawai');
+        Route::put('/laporan/{laporan}/inventaris', [LaporanBulananController::class, 'updateInventaris'])->name('laporan.inventaris');
+
         Route::get('/riwayat', [StubController::class, 'show'])->name('riwayat')
             ->defaults('judul', 'Riwayat & Status Pengiriman');
     });

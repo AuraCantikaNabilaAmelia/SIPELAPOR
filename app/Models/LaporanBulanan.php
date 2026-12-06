@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class LaporanBulanan extends Model
+{
+    use HasFactory;
+
+    protected $table = 'laporan_bulanan';
+
+    protected $fillable = [
+        'sekolah_id', 'periode_id', 'status', 'hari_sekolah_efektif',
+        'catatan_pengembalian', 'diajukan_pada', 'dikirim_pada', 'divalidasi_pada', 'dibuat_oleh',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'diajukan_pada' => 'datetime',
+            'dikirim_pada' => 'datetime',
+            'divalidasi_pada' => 'datetime',
+        ];
+    }
+
+    public function sekolah(): BelongsTo
+    {
+        return $this->belongsTo(Sekolah::class);
+    }
+
+    public function periode(): BelongsTo
+    {
+        return $this->belongsTo(Periode::class);
+    }
+
+    public function dibuatOleh(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'dibuat_oleh');
+    }
+
+    public function siswa(): HasMany
+    {
+        return $this->hasMany(LaporanSiswa::class)->orderBy('kelas');
+    }
+
+    public function agamaSiswa(): HasMany
+    {
+        $urutan = collect(LaporanAgamaSiswa::URUTAN_AGAMA);
+        $kasus = $urutan->map(fn ($agama, $i) => "WHEN '{$agama}' THEN {$i}")->implode(' ');
+
+        return $this->hasMany(LaporanAgamaSiswa::class)
+            ->orderBy('kelas')
+            ->orderByRaw("CASE agama {$kasus} ELSE {$urutan->count()} END");
+    }
+
+    public function pramuka(): HasMany
+    {
+        return $this->hasMany(LaporanPramuka::class);
+    }
+
+    public function inventaris(): HasMany
+    {
+        return $this->hasMany(LaporanInventaris::class);
+    }
+
+    public function pegawai(): HasMany
+    {
+        return $this->hasMany(LaporanPegawai::class);
+    }
+
+    public function isDraft(): bool
+    {
+        return $this->status === 'draft';
+    }
+}
