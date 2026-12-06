@@ -78,6 +78,105 @@ class PegawaiSeeder extends Seeder
         $this->buatRiwayat($this->buatPegawai(++$nip, 'Hartati, S.Pd, M.Pd', 'P', $this->statusPns, 'S2'), 'korwil', null, 'KORWILCAM', 'IV/b');
         $this->buatRiwayat($this->buatPegawai(++$nip, 'Sugeng Riyanto, S.Pd', 'L', $this->statusPns, 'S1'), 'korwil', null, 'PENGSD', 'IV/a');
         $this->buatRiwayat($this->buatPegawai(null, 'Warsito', 'L', $this->statusNonAsn, 'SMA'), 'korwil', null, 'STAF', null);
+
+        // Tambahan dummy sekitar 180 pegawai tersebar di 20 SD, komposisi
+        // jabatan & golongan mengikuti proporsi data asli (lihat
+        // docs/konteks-wawancara.md: 181 ASN di SD dari total 187).
+        $this->buatPegawaiTambahan(Sekolah::orderBy('id')->get()->values(), $nip);
+    }
+
+    private function buatPegawaiTambahan($semuaSekolah, int $nip): void
+    {
+        $namaDepanL = ['Agus', 'Budi', 'Joko', 'Slamet', 'Hadi', 'Eko', 'Bambang', 'Sutrisno', 'Wahyu', 'Teguh', 'Hendra', 'Supriyadi', 'Yusuf', 'Dedi', 'Rudi', 'Fajar', 'Arief', 'Heru', 'Nanang', 'Sugiarto'];
+        $namaDepanP = ['Siti', 'Dewi', 'Sri', 'Ani', 'Rina', 'Yuni', 'Wati', 'Indah', 'Nur', 'Endang', 'Titik', 'Umi', 'Fitri', 'Diah', 'Kartika', 'Ratna', 'Puji', 'Tutik', 'Dwi', 'Lestari'];
+        $namaBelakang = ['Setiawan', 'Wijaya', 'Kurniawan', 'Prasetyo', 'Susanto', 'Handayani', 'Lestari', 'Pratama', 'Wahyuni', 'Astuti', 'Mulyani', 'Nugroho', 'Saputra', 'Rahayu', 'Hidayat', 'Purnomo', 'Wulandari', 'Kusuma', 'Santoso', 'Marlina'];
+        $golonganGuruPns = ['II/a', 'II/b', 'II/c', 'II/d', 'III/a', 'III/b', 'III/c', 'III/d', 'IV/a'];
+        $golonganPppk = ['I', 'V', 'IX'];
+
+        $namaAcak = function (string $lp) use ($namaDepanL, $namaDepanP, $namaBelakang) {
+            $depan = $lp === 'L' ? $namaDepanL[array_rand($namaDepanL)] : $namaDepanP[array_rand($namaDepanP)];
+            $belakang = $namaBelakang[array_rand($namaBelakang)];
+
+            return "{$depan} {$belakang}, S.Pd.SD";
+        };
+
+        foreach ($semuaSekolah as $i => $sekolahSatu) {
+            // 4 sekolah pertama sudah punya KS dari data kurasi di atas.
+            if ($i >= 4) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $nip++;
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
+                    'sekolah', $sekolahSatu->id, 'KS', $golonganGuruPns[array_rand($golonganGuruPns)]
+                );
+            }
+
+            foreach (range(1, random_int(3, 5)) as $ignore) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $nip++;
+                $acakStatus = random_int(1, 100);
+                [$statusId, $golongan] = match (true) {
+                    $acakStatus <= 80 => [$this->statusPns, $golonganGuruPns[array_rand($golonganGuruPns)]],
+                    $acakStatus <= 95 => [$this->statusPppk, $golonganPppk[array_rand($golonganPppk)]],
+                    default => [$this->statusPppkPw, $golonganPppk[array_rand($golonganPppk)]],
+                };
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $statusId, 'S1'),
+                    'sekolah', $sekolahSatu->id, 'GK', $golongan
+                );
+            }
+
+            if (random_int(1, 100) <= 90) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $nip++;
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
+                    'sekolah', $sekolahSatu->id, 'GPAI', $golonganGuruPns[array_rand($golonganGuruPns)]
+                );
+            }
+
+            if (random_int(1, 100) <= 35) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $nip++;
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
+                    'sekolah', $sekolahSatu->id, 'PJOK', $golonganGuruPns[array_rand($golonganGuruPns)]
+                );
+            }
+
+            if (random_int(1, 100) <= 10) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $nip++;
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
+                    'sekolah', $sekolahSatu->id, 'GPAK', $golonganGuruPns[array_rand($golonganGuruPns)]
+                );
+            }
+
+            if (random_int(1, 100) <= 55) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $iniPns = random_int(1, 100) <= 40;
+                $nip = $iniPns ? $nip + 1 : $nip;
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru(
+                        $iniPns ? $nip : null,
+                        $namaAcak($lp),
+                        $lp,
+                        $iniPns ? $this->statusPns : $this->statusNonAsn,
+                        'SMA'
+                    ),
+                    'sekolah', $sekolahSatu->id, 'TDK', $iniPns ? 'I/d' : null
+                );
+            }
+
+            if (random_int(1, 100) <= 70) {
+                $lp = random_int(0, 1) ? 'L' : 'P';
+                $this->buatRiwayat(
+                    $this->buatPegawaiBaru(null, $namaAcak($lp), $lp, $this->statusNonAsn, 'SMA'),
+                    'sekolah', $sekolahSatu->id, 'PNJ', null
+                );
+            }
+        }
     }
 
     private function buatPegawai(?int $nip, string $nama, string $lp, int $statusId, string $tingkatPendidikan): Pegawai
@@ -99,6 +198,29 @@ class PegawaiSeeder extends Seeder
                 'is_aktif' => true,
             ]
         );
+    }
+
+    /**
+     * Dipakai untuk data tambahan hasil generate acak: selalu bikin baris
+     * baru (nama acak bisa kebetulan sama antar orang, beda dengan NIP/ID).
+     */
+    private function buatPegawaiBaru(?int $nip, string $nama, string $lp, int $statusId, string $tingkatPendidikan): Pegawai
+    {
+        return Pegawai::create([
+            'nip' => $nip,
+            'nuptk' => null,
+            'nama' => $nama,
+            'l_p' => $lp,
+            'agama' => 'Islam',
+            'tempat_lahir' => 'Pati',
+            'tanggal_lahir' => '1985-01-01',
+            'tingkat_pendidikan' => $tingkatPendidikan,
+            'jurusan_gelar' => null,
+            'tahun_ijazah' => 2008,
+            'status_kepegawaian_id' => $statusId,
+            'mulai_bekerja_pertama' => '2010-01-01',
+            'is_aktif' => true,
+        ]);
     }
 
     private function buatRiwayat(

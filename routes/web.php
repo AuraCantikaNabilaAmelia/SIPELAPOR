@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ImporPegawaiController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferensiController;
@@ -60,8 +61,11 @@ Route::middleware('auth')->group(function () {
             ->where('jenis', 'golongan|jabatan|mapel|status-kepegawaian|jenis-mutasi|item-inventaris')
             ->name('referensi.destroy');
 
-        Route::get('/impor', [StubController::class, 'show'])->name('impor')
-            ->defaults('judul', 'Impor Data Pegawai');
+        Route::get('/impor', [ImporPegawaiController::class, 'create'])->name('impor.index');
+        Route::get('/impor/template', [ImporPegawaiController::class, 'template'])->name('impor.template');
+        Route::post('/impor/preview', [ImporPegawaiController::class, 'preview'])->name('impor.preview');
+        Route::post('/impor/simpan', [ImporPegawaiController::class, 'store'])->name('impor.store');
+
         Route::get('/pengguna', [StubController::class, 'show'])->name('pengguna')
             ->defaults('judul', 'Kelola Pengguna & Peran');
     });
