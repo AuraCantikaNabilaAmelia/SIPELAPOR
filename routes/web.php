@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReferensiController;
+use App\Http\Controllers\RiwayatJabatanController;
 use App\Http\Controllers\SekolahAktifController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\StubController;
@@ -20,18 +23,43 @@ Route::middleware('auth')->group(function () {
 
     Route::put('/sekolah-aktif', [SekolahAktifController::class, 'update'])->name('sekolah-aktif.update');
 
-    // Data sekolah: daftar untuk lingkup Korwil, detail untuk sekolah sendiri.
+    // Data sekolah: daftar & lihat untuk lingkup Korwil, kelola penuh khusus admin.
     Route::middleware('role:admin|operator_korwil|korwilcam')->group(function () {
         Route::get('/sekolah', [SekolahController::class, 'index'])->name('sekolah.index');
     });
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/sekolah/baru', [SekolahController::class, 'create'])->name('sekolah.create');
+        Route::post('/sekolah', [SekolahController::class, 'store'])->name('sekolah.store');
+        Route::get('/sekolah/{sekolah}/ubah', [SekolahController::class, 'edit'])->name('sekolah.edit');
+        Route::put('/sekolah/{sekolah}', [SekolahController::class, 'update'])->name('sekolah.update');
+        Route::delete('/sekolah/{sekolah}', [SekolahController::class, 'destroy'])->name('sekolah.destroy');
+    });
     Route::get('/sekolah/{sekolah}', [SekolahController::class, 'show'])->name('sekolah.show');
+
+    // Pegawai & riwayat jabatan: admin kelola semua unit, operator_korwil hanya unit korwil.
+    Route::middleware('role:admin|operator_korwil')->prefix('admin')->name('admin.')->group(function () {
+        Route::resource('pegawai', PegawaiController::class);
+        Route::resource('pegawai.riwayat-jabatan', RiwayatJabatanController::class)
+            ->except(['index', 'show']);
+    });
 
     // Halaman admin (sebagian masih placeholder, lihat docs/rencana.md).
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
-        Route::get('/pegawai', [StubController::class, 'show'])->name('pegawai')
-            ->defaults('judul', 'Master Pegawai & Riwayat Jabatan');
-        Route::get('/referensi', [StubController::class, 'show'])->name('referensi')
-            ->defaults('judul', 'Data Referensi');
+        Route::get('/referensi', fn () => redirect()->route('admin.referensi.index', 'golongan'))
+            ->name('referensi');
+        Route::get('/referensi/{jenis}', [ReferensiController::class, 'index'])
+            ->where('jenis', 'golongan|jabatan|mapel|status-kepegawaian|jenis-mutasi|item-inventaris')
+            ->name('referensi.index');
+        Route::post('/referensi/{jenis}', [ReferensiController::class, 'store'])
+            ->where('jenis', 'golongan|jabatan|mapel|status-kepegawaian|jenis-mutasi|item-inventaris')
+            ->name('referensi.store');
+        Route::put('/referensi/{jenis}/{item}', [ReferensiController::class, 'update'])
+            ->where('jenis', 'golongan|jabatan|mapel|status-kepegawaian|jenis-mutasi|item-inventaris')
+            ->name('referensi.update');
+        Route::delete('/referensi/{jenis}/{item}', [ReferensiController::class, 'destroy'])
+            ->where('jenis', 'golongan|jabatan|mapel|status-kepegawaian|jenis-mutasi|item-inventaris')
+            ->name('referensi.destroy');
+
         Route::get('/impor', [StubController::class, 'show'])->name('impor')
             ->defaults('judul', 'Impor Data Pegawai');
         Route::get('/pengguna', [StubController::class, 'show'])->name('pengguna')
@@ -50,8 +78,6 @@ Route::middleware('auth')->group(function () {
             ->defaults('judul', 'Ringkasan Perubahan Pegawai');
         Route::get('/apel', [StubController::class, 'show'])->name('apel')
             ->defaults('judul', 'Apel Korwil');
-        Route::get('/pegawai', [StubController::class, 'show'])->name('pegawai')
-            ->defaults('judul', 'Pegawai Kantor Korwil');
         Route::get('/rekap-mekanisme', [StubController::class, 'show'])->name('rekap-mekanisme')
             ->defaults('judul', 'Rekap Mekanisme');
     });

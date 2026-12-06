@@ -2,7 +2,9 @@
 
 namespace App\Providers;
 
+use App\Models\Pegawai;
 use App\Models\Sekolah;
+use App\Policies\PegawaiPolicy;
 use App\Policies\SekolahPolicy;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -23,5 +25,6 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Sekolah::class, SekolahPolicy::class);
+        Gate::policy(Pegawai::class, PegawaiPolicy::class);
     }
 }

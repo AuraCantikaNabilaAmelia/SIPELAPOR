@@ -51,7 +51,7 @@
             <p class="px-3 pb-1 text-xs font-medium text-ink-400">Korwil &amp; Mekanisme</p>
             <div class="flex flex-col gap-1">
                 <a href="{{ route('korwil.apel') }}" class="{{ $item('korwil.apel') }}">Apel Korwil</a>
-                <a href="{{ route('korwil.pegawai') }}" class="{{ $item('korwil.pegawai') }}">Pegawai Kantor Korwil</a>
+                <a href="{{ route('admin.pegawai.index') }}" class="{{ $item('admin.pegawai.*') }}">Pegawai Kantor Korwil</a>
                 <a href="{{ route('korwil.rekap-mekanisme') }}" class="{{ $item('korwil.rekap-mekanisme') }}">Rekap Mekanisme</a>
                 <a href="{{ route('sekolah.index') }}" class="{{ $item('sekolah.index') }}">Data Sekolah</a>
             </div>
@@ -74,8 +74,8 @@
             <p class="px-3 pb-1 text-xs font-medium text-ink-400">Master Data</p>
             <div class="flex flex-col gap-1">
                 <a href="{{ route('sekolah.index') }}" class="{{ $item('sekolah.index') }}">Master Sekolah</a>
-                <a href="{{ route('admin.pegawai') }}" class="{{ $item('admin.pegawai') }}">Pegawai &amp; Riwayat Jabatan</a>
-                <a href="{{ route('admin.referensi') }}" class="{{ $item('admin.referensi') }}">Data Referensi</a>
+                <a href="{{ route('admin.pegawai.index') }}" class="{{ $item('admin.pegawai.*') }}">Pegawai &amp; Riwayat Jabatan</a>
+                <a href="{{ route('admin.referensi.index', 'golongan') }}" class="{{ $item('admin.referensi.*') }}">Data Referensi</a>
             </div>
         </div>
         <div>

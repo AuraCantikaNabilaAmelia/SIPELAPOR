@@ -1,4 +1,10 @@
 <x-app-layout :title="$sekolah->nama">
+    @role('admin')
+        <div class="mb-4">
+            <x-button variant="secondary" href="{{ route('sekolah.edit', $sekolah->id) }}">Ubah Sekolah</x-button>
+        </div>
+    @endrole
+
     <x-card class="max-w-2xl" :title="$sekolah->nama">
         <dl class="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
             <div>

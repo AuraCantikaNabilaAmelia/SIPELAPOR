@@ -27,4 +27,19 @@ class SekolahPolicy
 
         return false;
     }
+
+    public function create(User $user): bool
+    {
+        return $user->hasRole('admin');
+    }
+
+    public function update(User $user, Sekolah $sekolah): bool
+    {
+        return $user->hasRole('admin');
+    }
+
+    public function delete(User $user, Sekolah $sekolah): bool
+    {
+        return $user->hasRole('admin');
+    }
 }

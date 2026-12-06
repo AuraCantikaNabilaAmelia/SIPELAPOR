@@ -18,6 +18,13 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             SekolahSeeder::class,
             UserSeeder::class,
+            RefGolonganSeeder::class,
+            RefJabatanSeeder::class,
+            RefMapelSeeder::class,
+            RefStatusKepegawaianSeeder::class,
+            RefJenisMutasiSeeder::class,
+            RefItemInventarisSeeder::class,
+            PegawaiSeeder::class,
         ]);
     }
 }

@@ -17,11 +17,23 @@
                         <p class="mt-2 text-sm text-primary-700">Lihat Master Sekolah &rarr;</p>
                     </x-card>
                 </a>
+                <a href="{{ route('admin.pegawai.index') }}" class="block">
+                    <x-card class="transition hover:border-primary-300">
+                        <p class="text-sm text-ink-500">Pegawai terdaftar</p>
+                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahPegawai }} orang</p>
+                        <ul class="mt-2 space-y-0.5 text-sm text-ink-500">
+                            @foreach ($jumlahPegawaiPerStatus as $status)
+                                <li>{{ $status->nama }}: {{ $status->pegawai_count }}</li>
+                            @endforeach
+                        </ul>
+                    </x-card>
+                </a>
                 <x-card>
-                    <p class="text-sm font-medium text-ink-700">Langkah berikutnya</p>
-                    <p class="mt-1 text-sm text-ink-500">
-                        Master pegawai, data referensi, impor Excel, dan kelola pengguna akan tersedia di tahap pengembangan berikutnya.
-                    </p>
+                    <p class="text-sm font-medium text-ink-700">Kelola data</p>
+                    <div class="mt-2 flex flex-col gap-1 text-sm">
+                        <a href="{{ route('admin.pegawai.index') }}" class="text-primary-700">Master Pegawai &amp; Riwayat Jabatan &rarr;</a>
+                        <a href="{{ route('admin.referensi.index', 'golongan') }}" class="text-primary-700">Data Referensi &rarr;</a>
+                    </div>
                 </x-card>
             </div>
         @endrole

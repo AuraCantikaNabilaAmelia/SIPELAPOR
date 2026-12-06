@@ -33,4 +33,9 @@ class Sekolah extends Model
             ->withPivot('is_plt')
             ->withTimestamps();
     }
+
+    public function riwayatJabatan(): HasMany
+    {
+        return $this->hasMany(RiwayatJabatan::class);
+    }
 }
