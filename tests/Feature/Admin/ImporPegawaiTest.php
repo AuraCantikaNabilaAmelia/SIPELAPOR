@@ -133,6 +133,28 @@ class ImporPegawaiTest extends TestCase
         }
     }
 
+    public function test_unggah_template_asli_hanya_membaca_sheet_data_pegawai(): void
+    {
+        Sekolah::factory()->create();
+        Sekolah::factory()->create();
+
+        $mentah = Excel::raw(new TemplatePegawaiExport, ExcelFormat::XLSX);
+        $path = tempnam(sys_get_temp_dir(), 'template_asli_').'.xlsx';
+        file_put_contents($path, $mentah);
+
+        $berkas = new UploadedFile($path, 'template-impor-pegawai.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', null, true);
+
+        $response = $this->actingAs($this->admin())
+            ->post('/admin/impor/preview', ['berkas' => $berkas]);
+
+        $response->assertOk();
+        $response->assertSee('Total baris: 2');
+        $response->assertSee('Siap disimpan: 2');
+        $response->assertSee('Error: 0');
+        $response->assertDontSee('tidak ditemukan');
+        $response->assertDontSee('tidak dikenali');
+    }
+
     public function test_preview_menandai_baris_ok_peringatan_dan_error(): void
     {
         $sekolah = Sekolah::factory()->create(['npsn' => '20331712']);
