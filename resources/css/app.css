@@ -62,6 +62,14 @@
     .badge-dikembalikan { @apply bg-status-dikembalikan-bg text-status-dikembalikan; }
     .badge-divalidasi { @apply bg-status-divalidasi-bg text-status-divalidasi; }
 
+    .badge-masuk { @apply bg-perubahan-masuk-bg text-perubahan-masuk; }
+    .badge-keluar { @apply bg-perubahan-keluar-bg text-perubahan-keluar; }
+    .badge-mutasi_antar_sekolah { @apply bg-perubahan-mutasi-bg text-perubahan-mutasi; }
+    .badge-naik_pangkat { @apply bg-perubahan-pangkat-bg text-perubahan-pangkat; }
+    .badge-ganti_jabatan { @apply bg-perubahan-jabatan-bg text-perubahan-jabatan; }
+    .badge-ganti_status { @apply bg-perubahan-status-bg text-perubahan-status; }
+    .badge-tetap { @apply bg-perubahan-tetap-bg text-perubahan-tetap; }
+
     .alert {
         @apply rounded border px-4 py-3 text-sm;
     }

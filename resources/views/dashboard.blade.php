@@ -92,7 +92,7 @@
                             <p class="text-sm text-ink-500">Laporan periode {{ $laporanAktif->periode->label() }}</p>
                             <x-badge :status="$laporanAktif->status" class="mt-1" />
                         </div>
-                        <x-button href="{{ route('sekolah-saya.laporan.show', $laporanAktif->id) }}" variant="secondary">Isi Laporan</x-button>
+                        <x-button href="{{ route('sekolah-saya.laporan.show', $laporanAktif->id) }}" variant="secondary">{{ $laporanAktif->isDraft() ? 'Isi Laporan' : 'Lihat Laporan' }}</x-button>
                     </div>
                 @elseif ($sekolah)
                     <p class="mt-4 text-sm text-ink-500">Belum ada periode yang dibuka oleh Korwil saat ini.</p>

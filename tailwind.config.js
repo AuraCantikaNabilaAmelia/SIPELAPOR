@@ -9,6 +9,9 @@ export default {
         './resources/views/**/*.blade.php',
     ],
 
+    // x-badge menyusun kelas 'badge-{status}' secara dinamis, jadi tidak terdeteksi saat purge.
+    safelist: [{ pattern: /^badge-/ }],
+
     theme: {
         extend: {
             fontFamily: {
@@ -47,6 +50,22 @@ export default {
                     'dikembalikan-bg': '#FBEBE7',
                     divalidasi: '#3F7A52',
                     'divalidasi-bg': '#EAF3EC',
+                },
+                perubahan: {
+                    masuk: '#2F7A4F',
+                    'masuk-bg': '#E6F3EB',
+                    keluar: '#B3503C',
+                    'keluar-bg': '#FBEBE7',
+                    mutasi: '#3A6EA5',
+                    'mutasi-bg': '#E9F0F7',
+                    pangkat: '#6B4FA0',
+                    'pangkat-bg': '#EFEAF7',
+                    jabatan: '#B6742B',
+                    'jabatan-bg': '#FBF1E3',
+                    status: '#1F7A80',
+                    'status-bg': '#E4F3F3',
+                    tetap: '#8A8A82',
+                    'tetap-bg': '#F1F0EC',
                 },
             },
             borderRadius: {

@@ -7,6 +7,7 @@
         'dikirim' => 'Dikirim',
         'dikembalikan' => 'Dikembalikan',
         'divalidasi' => 'Divalidasi',
+        ...\App\Models\PerubahanPegawai::JENIS,
     ][$status] ?? $status;
 @endphp
 

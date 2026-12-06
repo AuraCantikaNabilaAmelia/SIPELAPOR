@@ -103,6 +103,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/laporan/{laporan}/siswa', [LaporanBulananController::class, 'updateSiswa'])->name('laporan.siswa');
         Route::put('/laporan/{laporan}/agama', [LaporanBulananController::class, 'updateAgama'])->name('laporan.agama');
         Route::put('/laporan/{laporan}/pegawai', [LaporanBulananController::class, 'updatePegawai'])->name('laporan.pegawai');
+        Route::post('/laporan/{laporan}/pegawai', [LaporanBulananController::class, 'storePegawaiBaru'])->name('laporan.pegawai.store');
+        Route::delete('/laporan/{laporan}/pegawai/{baris}', [LaporanBulananController::class, 'destroyPegawaiBaru'])->name('laporan.pegawai.destroy');
+        Route::post('/laporan/{laporan}/ajukan', [LaporanBulananController::class, 'ajukan'])->name('laporan.ajukan');
         Route::put('/laporan/{laporan}/inventaris', [LaporanBulananController::class, 'updateInventaris'])->name('laporan.inventaris');
 
         Route::get('/riwayat', [StubController::class, 'show'])->name('riwayat')

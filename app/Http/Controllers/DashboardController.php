@@ -33,6 +33,8 @@ class DashboardController extends Controller
             $laporanAktif = LaporanBulanan::where('sekolah_id', $user->sekolah->id)
                 ->whereHas('periode', fn ($q) => $q->where('status', 'dibuka'))
                 ->with('periode')
+                ->get()
+                ->sortByDesc(fn (LaporanBulanan $l) => $l->periode->tahun * 100 + $l->periode->bulan)
                 ->first();
         }
 

@@ -29,7 +29,7 @@
                 </aside>
             </div>
 
-            <div class="flex min-h-screen flex-1 flex-col">
+            <div class="flex min-h-screen min-w-0 flex-1 flex-col">
                 @include('layouts.partials.topbar', ['title' => $title ?? null])
 
                 <main class="flex-1 px-4 py-6 lg:px-8 lg:py-8">

@@ -137,20 +137,49 @@ class BukaPeriodeService
         $riwayatAktif = RiwayatJabatan::where('unit', 'sekolah')
             ->where('sekolah_id', $sekolah->id)
             ->where('is_aktif', true)
+            ->with('pegawai')
             ->get();
+
+        $sudahDimuat = [];
 
         foreach ($riwayatAktif as $riwayat) {
             $prev = $pegawaiSebelumnya->get($riwayat->pegawai_id);
+
+            // Perubahan dari laporan bulan lalu baru diterapkan ke master saat divalidasi,
+            // jadi selama belum diterapkan, keluar/usulan golongan-jabatan/status ikut dibawa.
+            if ($prev?->isKeluar()) {
+                continue;
+            }
 
             LaporanPegawai::create([
                 'laporan_bulanan_id' => $laporan->id,
                 'pegawai_id' => $riwayat->pegawai_id,
                 'riwayat_jabatan_id' => $riwayat->id,
-                'status_kepegawaian_id' => $riwayat->pegawai->status_kepegawaian_id,
+                'status_kepegawaian_id' => $prev->status_kepegawaian_id ?? $riwayat->pegawai->status_kepegawaian_id,
+                'golongan_baru_id' => $prev?->golongan_baru_id != $riwayat->golongan_id ? $prev?->golongan_baru_id : null,
+                'jabatan_baru_id' => $prev?->jabatan_baru_id != $riwayat->jabatan_id ? $prev?->jabatan_baru_id : null,
                 'kelas_diajar' => $prev->kelas_diajar ?? null,
                 'mapel_id' => $prev->mapel_id ?? null,
                 'jam_mengajar' => $prev->jam_mengajar ?? null,
             ]);
+
+            $sudahDimuat[] = $riwayat->pegawai_id;
         }
+
+        $pegawaiSebelumnya
+            ->filter(fn (LaporanPegawai $prev) => $prev->status_konfirmasi === 'baru'
+                && ! $prev->riwayat_jabatan_id
+                && ! in_array($prev->pegawai_id, $sudahDimuat, true))
+            ->each(fn (LaporanPegawai $prev) => LaporanPegawai::create([
+                'laporan_bulanan_id' => $laporan->id,
+                'pegawai_id' => $prev->pegawai_id,
+                'status_kepegawaian_id' => $prev->status_kepegawaian_id,
+                'golongan_baru_id' => $prev->golongan_baru_id,
+                'jabatan_baru_id' => $prev->jabatan_baru_id,
+                'is_plt' => $prev->is_plt,
+                'kelas_diajar' => $prev->kelas_diajar,
+                'mapel_id' => $prev->mapel_id,
+                'jam_mengajar' => $prev->jam_mengajar,
+            ]));
     }
 }

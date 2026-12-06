@@ -6,12 +6,18 @@ use App\Models\LaporanBulanan;
 use App\Models\LaporanInventaris;
 use App\Models\LaporanPegawai;
 use App\Models\LaporanSiswa;
+use App\Models\Pegawai;
 use App\Models\Periode;
+use App\Models\RefGolongan;
 use App\Models\RefItemInventaris;
 use App\Models\RefJabatan;
+use App\Models\RefStatusKepegawaian;
 use App\Models\RiwayatJabatan;
 use App\Models\Sekolah;
 use App\Models\User;
+use App\Services\Periode\BukaPeriodeService;
+use Database\Seeders\RefGolonganSeeder;
+use Database\Seeders\RefStatusKepegawaianSeeder;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -128,5 +134,50 @@ class PeriodeTest extends TestCase
         ]);
 
         $response->assertForbidden();
+    }
+
+    /**
+     * Konfirmasi bulan lalu baru diterapkan ke data induk saat divalidasi, jadi
+     * kalau periode baru dibuka sebelum itu, isinya harus tetap konsisten.
+     */
+    public function test_konfirmasi_bulan_lalu_yang_belum_divalidasi_tetap_terbawa_ke_periode_baru(): void
+    {
+        $this->seed([RefGolonganSeeder::class, RefStatusKepegawaianSeeder::class]);
+        $sekolah = Sekolah::factory()->create();
+        $golonganIIIa = RefGolongan::where('kode', 'III/a')->value('id');
+        $golonganIIIb = RefGolongan::where('kode', 'III/b')->value('id');
+        $pppk = RefStatusKepegawaian::where('kode', 'pppk')->value('id');
+
+        $pensiun = RiwayatJabatan::factory()->create(['sekolah_id' => $sekolah->id]);
+        $naikPangkat = RiwayatJabatan::factory()->create(['sekolah_id' => $sekolah->id, 'golongan_id' => $golonganIIIa]);
+        $pegawaiBaru = Pegawai::factory()->create(['is_aktif' => false]);
+        $jabatanBaru = RefJabatan::factory()->create();
+
+        $layanan = app(BukaPeriodeService::class);
+        $juni = $layanan->buka(6, 2026, '2026-07-05', null);
+        $laporanJuni = LaporanBulanan::where('periode_id', $juni->id)->firstOrFail();
+        $laporanJuni->pegawai()->where('pegawai_id', $pensiun->pegawai_id)->update(['status_konfirmasi' => 'pensiun']);
+        $laporanJuni->pegawai()->where('pegawai_id', $naikPangkat->pegawai_id)->update([
+            'status_konfirmasi' => 'tetap',
+            'golongan_baru_id' => $golonganIIIb,
+            'status_kepegawaian_id' => $pppk,
+        ]);
+        $laporanJuni->pegawai()->create([
+            'pegawai_id' => $pegawaiBaru->id,
+            'status_kepegawaian_id' => $pppk,
+            'jabatan_baru_id' => $jabatanBaru->id,
+            'status_konfirmasi' => 'baru',
+            'alasan' => 'cpns_pppk_baru',
+        ]);
+
+        $juli = $layanan->buka(7, 2026, '2026-08-05', null);
+        $barisJuli = LaporanBulanan::where('periode_id', $juli->id)->firstOrFail()->pegawai()->get()->keyBy('pegawai_id');
+
+        $this->assertFalse($barisJuli->has($pensiun->pegawai_id));
+        $this->assertSame($golonganIIIb, $barisJuli[$naikPangkat->pegawai_id]->golongan_baru_id);
+        $this->assertSame($pppk, $barisJuli[$naikPangkat->pegawai_id]->status_kepegawaian_id);
+        $this->assertTrue($barisJuli->has($pegawaiBaru->id));
+        $this->assertSame($jabatanBaru->id, $barisJuli[$pegawaiBaru->id]->jabatan_baru_id);
+        $this->assertNull($barisJuli[$pegawaiBaru->id]->status_konfirmasi);
     }
 }

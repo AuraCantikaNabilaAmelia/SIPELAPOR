@@ -76,4 +76,23 @@ class LaporanBulanan extends Model
     {
         return $this->status === 'draft';
     }
+
+    public function semuaPegawaiDikonfirmasi(): bool
+    {
+        return $this->pegawai()->where('is_dikonfirmasi', false)->doesntExist();
+    }
+
+    public function laporanSebelumnya(): ?self
+    {
+        $periodeSebelumnya = $this->periode->periodeSebelumnya();
+
+        return $periodeSebelumnya
+            ? self::where('sekolah_id', $this->sekolah_id)->where('periode_id', $periodeSebelumnya->id)->first()
+            : null;
+    }
+
+    public function adaLaporanSebelumnya(): bool
+    {
+        return $this->laporanSebelumnya() !== null;
+    }
 }

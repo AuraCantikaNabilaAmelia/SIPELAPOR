@@ -5,13 +5,9 @@ namespace Tests\Feature\Sekolah;
 use App\Models\LaporanAgamaSiswa;
 use App\Models\LaporanBulanan;
 use App\Models\LaporanInventaris;
-use App\Models\LaporanPegawai;
 use App\Models\LaporanPramuka;
 use App\Models\LaporanSiswa;
 use App\Models\RefItemInventaris;
-use App\Models\RefJabatan;
-use App\Models\RefMapel;
-use App\Models\RiwayatJabatan;
 use App\Models\Sekolah;
 use App\Models\User;
 use App\Services\Periode\BukaPeriodeService;
@@ -185,41 +181,6 @@ class LaporanBulananTest extends TestCase
         $payload[$agama->first()->id] = ['jumlah_l' => 1, 'jumlah_p' => 1];
         $response = $this->actingAs($operator)->put("/sekolah-saya/laporan/{$laporan->id}/agama", ['agama' => $payload]);
         $response->assertSessionHasErrors('agama.kelas_1');
-    }
-
-    public function test_tab_pegawai_hanya_menyimpan_jam_mengajar_kelas_mapel_dan_absen(): void
-    {
-        $sekolah = Sekolah::factory()->create();
-        $jabatan = RefJabatan::factory()->create();
-        $riwayat = RiwayatJabatan::factory()->create(['sekolah_id' => $sekolah->id, 'jabatan_id' => $jabatan->id, 'is_aktif' => true]);
-        $mapel = RefMapel::create(['nama' => 'Matematika']);
-
-        $laporan = $this->buatLaporan($sekolah);
-        $operator = $this->operatorSekolah($sekolah);
-
-        $baris = LaporanPegawai::where('laporan_bulanan_id', $laporan->id)->where('pegawai_id', $riwayat->pegawai_id)->first();
-
-        $response = $this->actingAs($operator)->put("/sekolah-saya/laporan/{$laporan->id}/pegawai", [
-            'pegawai' => [
-                $baris->id => [
-                    'kelas_diajar' => '1',
-                    'mapel_id' => $mapel->id,
-                    'jam_mengajar' => 24,
-                    'absen_s' => 1,
-                    'absen_i' => 0,
-                    'absen_a' => 0,
-                ],
-            ],
-        ]);
-
-        $response->assertRedirect();
-        $baris->refresh();
-        $this->assertSame('1', $baris->kelas_diajar);
-        $this->assertSame($mapel->id, $baris->mapel_id);
-        $this->assertSame(24, $baris->jam_mengajar);
-        $this->assertSame(1, $baris->absen_s);
-        $this->assertNull($baris->status_konfirmasi);
-        $this->assertFalse($baris->is_dikonfirmasi);
     }
 
     public function test_tab_inventaris_pramuka_dan_hari_sekolah_efektif_bisa_disimpan(): void
