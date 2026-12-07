@@ -64,6 +64,10 @@ class NormalisasiTest extends TestCase
             'sudah baku' => ['Kepala Sekolah', 'Kepala Sekolah'],
             'pjok disingkat' => ['PJOK', 'Guru PJOK'],
             'guru or' => ['Guru OR', 'Guru PJOK'],
+            'gpjok' => ['GPJOK', 'Guru PJOK'],
+            'agama budha' => ['GPAB', 'Guru Pendidikan Agama Budha'],
+            'agama katolik' => ['G. PAKAT', 'Guru Pendidikan Agama Katolik'],
+            'agama hindu' => ['GPAH', 'Guru Pendidikan Agama Hindu'],
             'tidak dikenali dikembalikan apa adanya' => ['Jabatan Aneh', 'Jabatan Aneh'],
             'kosong' => [null, null],
         ];

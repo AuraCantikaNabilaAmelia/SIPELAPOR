@@ -29,7 +29,26 @@ class Normalisasi
         'GURU PAK' => 'Guru Pendidikan Agama Kristen',
         'GURU PENDIDIKAN AGAMA KRISTEN' => 'Guru Pendidikan Agama Kristen',
 
+        'GPAKAT' => 'Guru Pendidikan Agama Katolik',
+        'GPAKT' => 'Guru Pendidikan Agama Katolik',
+        'G PAKAT' => 'Guru Pendidikan Agama Katolik',
+        'GURU PAKAT' => 'Guru Pendidikan Agama Katolik',
+        'GURU PENDIDIKAN AGAMA KATOLIK' => 'Guru Pendidikan Agama Katolik',
+
+        'GPAH' => 'Guru Pendidikan Agama Hindu',
+        'G PAH' => 'Guru Pendidikan Agama Hindu',
+        'GURU PAH' => 'Guru Pendidikan Agama Hindu',
+        'GURU PENDIDIKAN AGAMA HINDU' => 'Guru Pendidikan Agama Hindu',
+
+        'GPAB' => 'Guru Pendidikan Agama Budha',
+        'GAB' => 'Guru Pendidikan Agama Budha',
+        'G PAB' => 'Guru Pendidikan Agama Budha',
+        'GURU PAB' => 'Guru Pendidikan Agama Budha',
+        'GURU PENDIDIKAN AGAMA BUDHA' => 'Guru Pendidikan Agama Budha',
+        'GURU PENDIDIKAN AGAMA BUDDHA' => 'Guru Pendidikan Agama Budha',
+
         'PJOK' => 'Guru PJOK',
+        'GPJOK' => 'Guru PJOK',
         'G PJOK' => 'Guru PJOK',
         'GURU PJOK' => 'Guru PJOK',
         'GURU OR' => 'Guru PJOK',

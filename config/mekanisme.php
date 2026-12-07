@@ -79,9 +79,9 @@ return [
                     'Guru OR' => ['PJOK'],
                     'Guru PAI' => ['GPAI'],
                     'Guru A. Kristen' => ['GPAK'],
-                    'Guru A.Katolik' => [],
-                    'Guru A. Hindu' => [],
-                    'Guru A. Budha' => [],
+                    'Guru A.Katolik' => ['GPAKAT'],
+                    'Guru A. Hindu' => ['GPAH'],
+                    'Guru A. Budha' => ['GPAB'],
                     'Teknis SD' => ['TDK'],
                     // Koreksi rencana.md: Penjaga SD masuk kelompok SD, bukan TK.
                     'Penjaga SD' => ['PNJ'],
