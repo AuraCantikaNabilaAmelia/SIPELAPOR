@@ -56,6 +56,7 @@
         @apply inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium;
     }
 
+    .badge-belum_mulai { @apply border border-border bg-white text-ink-400; }
     .badge-draft { @apply bg-status-draft-bg text-status-draft; }
     .badge-diajukan_ke_ks { @apply bg-status-diajukan-bg text-status-diajukan; }
     .badge-dikirim { @apply bg-status-dikirim-bg text-status-dikirim; }

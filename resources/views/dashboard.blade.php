@@ -9,121 +9,137 @@
         </x-card>
 
         @role('admin')
-            <div class="grid gap-4 sm:grid-cols-2">
-                <a href="{{ route('sekolah.index') }}" class="block">
-                    <x-card class="transition hover:border-primary-300">
-                        <p class="text-sm text-ink-500">Sekolah terdaftar</p>
-                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahSekolah }} SD</p>
-                        <p class="mt-2 text-sm text-primary-700">Lihat Master Sekolah &rarr;</p>
-                    </x-card>
-                </a>
-                <a href="{{ route('admin.pegawai.index') }}" class="block">
-                    <x-card class="transition hover:border-primary-300">
-                        <p class="text-sm text-ink-500">Pegawai terdaftar</p>
-                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahPegawai }} orang</p>
-                        <ul class="mt-2 space-y-0.5 text-sm text-ink-500">
-                            @foreach ($jumlahPegawaiPerStatus as $status)
-                                <li>{{ $status->nama }}: {{ $status->pegawai_count }}</li>
-                            @endforeach
-                        </ul>
-                    </x-card>
-                </a>
-                <x-card>
-                    <p class="text-sm font-medium text-ink-700">Kelola data</p>
-                    <div class="mt-2 flex flex-col gap-1 text-sm">
-                        <a href="{{ route('admin.pegawai.index') }}" class="text-primary-700">Master Pegawai &amp; Riwayat Jabatan &rarr;</a>
-                        <a href="{{ route('admin.referensi.index', 'golongan') }}" class="text-primary-700">Data Referensi &rarr;</a>
-                    </div>
-                </x-card>
-            </div>
-        @endrole
+            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <x-stat-card label="Sekolah terdaftar" :value="$jumlahSekolah.' SD'" :href="route('sekolah.index')" tautan="Master Sekolah" />
 
-        @role('operator_korwil')
-            <div class="grid gap-4 sm:grid-cols-2">
-                <a href="{{ route('sekolah.index') }}" class="block">
-                    <x-card class="transition hover:border-primary-300">
-                        <p class="text-sm text-ink-500">Sekolah di wilayah Gunungwungkal</p>
-                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahSekolah }} SD</p>
-                        <p class="mt-2 text-sm text-primary-700">Lihat Data Sekolah &rarr;</p>
-                    </x-card>
-                </a>
-                <a href="{{ route('korwil.validasi') }}" class="block">
-                    <x-card class="transition hover:border-primary-300">
-                        <p class="text-sm text-ink-500">Laporan menunggu validasi</p>
-                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahMenungguValidasi }} laporan</p>
-                        <p class="mt-2 text-sm text-primary-700">Buka Validasi Laporan &rarr;</p>
-                    </x-card>
-                </a>
-            </div>
-        @endrole
+                <x-stat-card label="Pegawai aktif" :value="$jumlahPegawaiAktif.' orang'" :href="route('admin.pegawai.index')" tautan="Master Pegawai">
+                    <ul class="space-y-0.5 text-sm text-ink-500">
+                        @foreach ($jumlahPegawaiPerStatus as $status)
+                            <li>{{ $status->nama }}: {{ $status->pegawai_count }}</li>
+                        @endforeach
+                    </ul>
+                </x-stat-card>
 
-        @role('korwilcam')
-            <div class="grid gap-4 sm:grid-cols-2">
-                <a href="{{ route('sekolah.index') }}" class="block">
-                    <x-card class="transition hover:border-primary-300">
-                        <p class="text-sm text-ink-500">Sekolah di wilayah Gunungwungkal</p>
-                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahSekolah }} SD</p>
-                        <p class="mt-2 text-sm text-primary-700">Lihat Data Sekolah &rarr;</p>
-                    </x-card>
-                </a>
-                <x-card>
-                    <p class="text-sm font-medium text-ink-700">Langkah berikutnya</p>
-                    <p class="mt-1 text-sm text-ink-500">
-                        Rekap Mekanisme untuk ditinjau dan disetujui akan tersedia di tahap pengembangan berikutnya.
+                <x-stat-card label="Pengguna" :value="$jumlahPenggunaPerPeran->sum('users_count').' akun'">
+                    <ul class="space-y-0.5 text-sm text-ink-500">
+                        @foreach ($jumlahPenggunaPerPeran as $peranPengguna)
+                            <li>{{ \Illuminate\Support\Str::headline($peranPengguna->name) }}: {{ $peranPengguna->users_count }}</li>
+                        @endforeach
+                    </ul>
+                </x-stat-card>
+
+                <x-stat-card label="Data referensi" :value="array_sum($jumlahReferensi).' entri'" :href="route('admin.referensi.index', 'golongan')" tautan="Data Referensi">
+                    <ul class="space-y-0.5 text-sm text-ink-500">
+                        @foreach ($jumlahReferensi as $jenis => $jumlah)
+                            <li>{{ $jenis }}: {{ $jumlah }}</li>
+                        @endforeach
+                    </ul>
+                </x-stat-card>
+            </div>
+
+            <x-card>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <p class="text-sm text-ink-700">
+                        Periode terbaru:
+                        <span class="font-medium">{{ $periodeTerbaru?->label() ?? 'belum ada periode yang dibuka' }}</span>
                     </p>
-                </x-card>
-            </div>
+                    <x-button href="{{ route('admin.impor.index') }}" variant="secondary">Impor Pegawai dari Excel</x-button>
+                </div>
+            </x-card>
         @endrole
+
+        @hasanyrole('operator_korwil|korwilcam')
+            @role('operator_korwil')
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-stat-card label="Laporan menunggu validasi" :value="$jumlahMenungguValidasi.' laporan'" :href="route('korwil.validasi')" tautan="Validasi Laporan" />
+                    <x-stat-card label="Periode" :value="$opsiPeriode->count().' periode'" :href="route('korwil.periode')" tautan="Kelola Periode" />
+                </div>
+            @endrole
+
+            <x-card title="Status Setor Laporan">
+                @if ($ringkasan)
+                    <x-monitoring-periode :ringkasan="$ringkasan" :opsi-periode="$opsiPeriode" :periode-id="$periodeId" />
+                @else
+                    <p class="text-sm text-ink-500">Belum ada periode yang dibuka.</p>
+                @endif
+            </x-card>
+
+            @role('korwilcam')
+                <x-alert variant="info">Rekap Mekanisme untuk ditinjau dan disetujui akan tersedia setelah fitur rekap dibuat.</x-alert>
+            @endrole
+        @endhasanyrole
 
         @role('operator_sekolah')
-            @php($sekolah = auth()->user()->sekolah)
             <x-card>
                 <p class="text-sm text-ink-500">Sekolah Anda</p>
-                @if ($sekolah)
-                    <p class="mt-1 text-lg font-semibold text-ink-900">{{ $sekolah->nama }}</p>
-                    <p class="text-sm text-ink-500">NPSN {{ $sekolah->npsn }} &middot; {{ $sekolah->dabin }}</p>
-                    <a href="{{ route('sekolah.show', $sekolah->id) }}" class="mt-3 inline-block text-sm text-primary-700">Lihat profil sekolah &rarr;</a>
+                @if ($sekolahOperator)
+                    <p class="mt-1 text-lg font-semibold text-ink-900">{{ $sekolahOperator->nama }}</p>
+                    <p class="text-sm text-ink-500">NPSN {{ $sekolahOperator->npsn }} &middot; {{ $sekolahOperator->dabin }}</p>
                 @else
                     <p class="mt-1 text-sm text-ink-500">Akun ini belum dihubungkan ke sekolah manapun. Hubungi admin.</p>
                 @endif
-
-                @if ($laporanAktif)
-                    <div class="mt-4 flex items-center justify-between rounded border border-border p-3">
-                        <div>
-                            <p class="text-sm text-ink-500">Laporan periode {{ $laporanAktif->periode->label() }}</p>
-                            <x-badge :status="$laporanAktif->status" class="mt-1" />
-                        </div>
-                        <x-button href="{{ route('laporan.show', $laporanAktif->id) }}" variant="secondary">{{ $laporanAktif->isDraft() ? 'Isi Laporan' : 'Lihat Laporan' }}</x-button>
-                    </div>
-                @elseif ($sekolah)
-                    <p class="mt-4 text-sm text-ink-500">Belum ada periode yang dibuka oleh Korwil saat ini.</p>
-                @endif
             </x-card>
+
+            @if ($laporanAktif)
+                <div class="grid gap-4 md:grid-cols-3">
+                    <x-stat-card label="Status laporan" :value="\App\Models\LaporanBulanan::STATUS_MONITORING[$laporanAktif->statusMonitoring()]"
+                        :hint="'Periode '.$laporanAktif->periode->label()"
+                        :href="route('laporan.show', $laporanAktif->id)" :tautan="$laporanAktif->isDraft() ? 'Isi Laporan' : 'Lihat Laporan'" />
+
+                    <x-stat-card label="Tenggat setor" :value="$laporanAktif->periode->tenggat_setor->format('d-m-Y')" :hint="$laporanAktif->isDraft() ? $laporanAktif->periode->keteranganTenggat() : 'Sudah diajukan'" />
+
+                    <x-stat-card label="Catatan pengembalian terakhir" :value="$pengembalianTerakhir ? $pengembalianTerakhir->created_at->format('d-m-Y') : '—'"
+                        :hint="$pengembalianTerakhir ? $pengembalianTerakhir->labelAksi().' ('.$pengembalianTerakhir->pengguna->name.')' : 'Laporan ini belum pernah dikembalikan.'">
+                        @if ($pengembalianTerakhir)
+                            <p class="text-sm text-ink-700">“{{ $pengembalianTerakhir->catatan }}”</p>
+                        @endif
+                    </x-stat-card>
+                </div>
+
+                @if ($laporanAktif->diKembalikan())
+                    <x-alert variant="warning">Laporan dikembalikan dan perlu diperbaiki sebelum diajukan lagi.</x-alert>
+                @endif
+            @elseif ($sekolahOperator)
+                <x-alert variant="info">Belum ada periode yang dibuka oleh Korwil saat ini.</x-alert>
+            @endif
         @endrole
 
         @role('kepala_sekolah')
-            @php($sekolah = auth()->user()->sekolahAktif())
-            <x-card>
-                <p class="text-sm text-ink-500">Sekolah aktif</p>
-                @if ($sekolah)
-                    <p class="mt-1 text-lg font-semibold text-ink-900">{{ $sekolah->nama }}</p>
-                    <p class="text-sm text-ink-500">NPSN {{ $sekolah->npsn }} &middot; {{ $sekolah->dabin }}</p>
-                    <a href="{{ route('sekolah.show', $sekolah->id) }}" class="mt-3 inline-block text-sm text-primary-700">Lihat profil sekolah &rarr;</a>
-                    @if (auth()->user()->isPltKepalaSekolah())
-                        <p class="mt-3 text-xs text-ink-500">
-                            Anda Plt Kepala Sekolah di lebih dari satu sekolah — gunakan pemilih sekolah di pojok kanan atas untuk berpindah.
-                        </p>
-                    @endif
-                @else
-                    <p class="mt-1 text-sm text-ink-500">Akun ini belum dihubungkan ke sekolah manapun. Hubungi admin.</p>
-                @endif
-                @if ($sekolah)
-                    <div class="mt-4 flex items-center justify-between rounded border border-border p-3">
-                        <p class="text-sm text-ink-700">{{ $jumlahLaporanMasuk }} laporan menunggu persetujuan Anda</p>
-                        <x-button href="{{ route('sekolah-saya.laporan-masuk') }}" variant="secondary">Laporan Masuk</x-button>
-                    </div>
-                @endif
-            </x-card>
+            @if ($sekolahKepala->isEmpty())
+                <x-alert variant="danger">Akun ini belum dihubungkan ke sekolah manapun. Hubungi admin.</x-alert>
+            @endif
+
+            @if ($sekolahKepala->count() > 1)
+                <p class="text-sm text-ink-500">Anda Plt Kepala Sekolah di {{ $sekolahKepala->count() }} sekolah. Laporan dari kedua sekolah bisa diperiksa langsung dari sini.</p>
+            @endif
+
+            <div class="grid gap-4 md:grid-cols-2">
+                @foreach ($sekolahKepala as $data)
+                    <x-card :title="$data['sekolah']->nama">
+                        @if ($data['laporanAktif'])
+                            <div class="flex flex-wrap items-center gap-2 text-sm text-ink-700">
+                                <span>Periode {{ $data['laporanAktif']->periode->label() }}:</span>
+                                <x-badge :status="$data['laporanAktif']->statusMonitoring()">{{ \App\Models\LaporanBulanan::STATUS_MONITORING[$data['laporanAktif']->statusMonitoring()] }}</x-badge>
+                                <span class="text-ink-500">· tenggat {{ $data['laporanAktif']->periode->tenggat_setor->format('d-m-Y') }}</span>
+                            </div>
+                        @else
+                            <p class="text-sm text-ink-500">Belum ada periode yang dibuka.</p>
+                        @endif
+
+                        <p class="mt-4 text-sm font-medium text-ink-900">{{ $data['menunggu']->count() }} laporan menunggu persetujuan</p>
+                        @if ($data['menunggu']->isNotEmpty())
+                            <ul class="mt-2 divide-y divide-border">
+                                @foreach ($data['menunggu'] as $laporan)
+                                    <li class="flex items-center justify-between py-2 text-sm">
+                                        <span>{{ $laporan->periode->label() }} <span class="text-ink-500">· diajukan {{ $laporan->diajukan_pada?->format('d-m-Y') }}</span></span>
+                                        <x-button href="{{ route('laporan.show', $laporan->id) }}" variant="secondary">Periksa</x-button>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </x-card>
+                @endforeach
+            </div>
         @endrole
     </div>
 </x-app-layout>

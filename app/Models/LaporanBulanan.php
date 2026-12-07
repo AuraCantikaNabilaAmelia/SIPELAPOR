@@ -14,13 +14,27 @@ class LaporanBulanan extends Model
     protected $table = 'laporan_bulanan';
 
     protected $fillable = [
-        'sekolah_id', 'periode_id', 'status', 'hari_sekolah_efektif',
+        'sekolah_id', 'periode_id', 'status', 'hari_sekolah_efektif', 'mulai_diisi_pada',
         'catatan_pengembalian', 'diajukan_pada', 'dikirim_pada', 'divalidasi_pada', 'dibuat_oleh',
+    ];
+
+    /**
+     * Status untuk pemantauan setor: memecah 'draft' menjadi belum mulai,
+     * draft (sedang diisi), dan dikembalikan.
+     */
+    public const STATUS_MONITORING = [
+        'belum_mulai' => 'Belum Mulai',
+        'draft' => 'Draft',
+        'dikembalikan' => 'Dikembalikan',
+        'diajukan_ke_ks' => 'Diajukan ke KS',
+        'dikirim' => 'Dikirim',
+        'divalidasi' => 'Divalidasi',
     ];
 
     protected function casts(): array
     {
         return [
+            'mulai_diisi_pada' => 'datetime',
             'diajukan_pada' => 'datetime',
             'dikirim_pada' => 'datetime',
             'divalidasi_pada' => 'datetime',
@@ -85,6 +99,22 @@ class LaporanBulanan extends Model
     public function diKembalikan(): bool
     {
         return $this->isDraft() && filled($this->catatan_pengembalian);
+    }
+
+    public function statusMonitoring(): string
+    {
+        return match (true) {
+            $this->diKembalikan() => 'dikembalikan',
+            $this->isDraft() && ! $this->mulai_diisi_pada => 'belum_mulai',
+            default => $this->status,
+        };
+    }
+
+    public function tandaiMulaiDiisi(): void
+    {
+        if (! $this->mulai_diisi_pada) {
+            $this->update(['mulai_diisi_pada' => now()]);
+        }
     }
 
     public function semuaPegawaiDikonfirmasi(): bool

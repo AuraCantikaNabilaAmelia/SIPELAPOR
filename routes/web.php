@@ -4,6 +4,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImporPegawaiController;
 use App\Http\Controllers\LaporanBulananController;
 use App\Http\Controllers\LaporanMasukController;
+use App\Http\Controllers\MonitoringController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PeriodeController;
@@ -91,8 +92,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:operator_korwil')->prefix('korwil')->name('korwil.')->group(function () {
         Route::get('/periode', [PeriodeController::class, 'index'])->name('periode');
         Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
-        Route::get('/monitoring', [StubController::class, 'show'])->name('monitoring')
-            ->defaults('judul', 'Monitoring Setor Laporan');
+        Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
         Route::get('/validasi', [ValidasiLaporanController::class, 'index'])->name('validasi');
         Route::get('/perubahan-pegawai', [StubController::class, 'show'])->name('perubahan-pegawai')
             ->defaults('judul', 'Ringkasan Perubahan Pegawai');
@@ -106,8 +106,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:korwilcam')->prefix('korwilcam')->name('korwilcam.')->group(function () {
         Route::get('/rekap-mekanisme', [StubController::class, 'show'])->name('rekap-mekanisme')
             ->defaults('judul', 'Rekap Mekanisme');
-        Route::get('/laporan', [StubController::class, 'show'])->name('laporan')
-            ->defaults('judul', 'Laporan Sekolah');
+        Route::get('/laporan', [MonitoringController::class, 'index'])->name('laporan');
     });
 
     // Halaman operator sekolah.

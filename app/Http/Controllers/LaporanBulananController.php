@@ -122,6 +122,8 @@ class LaporanBulananController extends Controller
             ]);
         }
 
+        $laporan->tandaiMulaiDiisi();
+
         return $this->kembaliKeTab($laporan, 'siswa', 'Data siswa berhasil disimpan.');
     }
 
@@ -137,6 +139,8 @@ class LaporanBulananController extends Controller
                 'jumlah_p' => $data['jumlah_p'],
             ]);
         }
+
+        $laporan->tandaiMulaiDiisi();
 
         return $this->kembaliKeTab($laporan, 'agama', 'Data agama siswa berhasil disimpan.');
     }
@@ -190,6 +194,8 @@ class LaporanBulananController extends Controller
             ]);
         }
 
+        $laporan->tandaiMulaiDiisi();
+
         return $this->kembaliKeTab($laporan, 'pegawai', 'Data pegawai berhasil disimpan.');
     }
 
@@ -228,6 +234,8 @@ class LaporanBulananController extends Controller
             ]);
         });
 
+        $laporan->tandaiMulaiDiisi();
+
         return $this->kembaliKeTab($laporan, 'pegawai', 'Pegawai baru berhasil ditambahkan.');
     }
 
@@ -245,6 +253,8 @@ class LaporanBulananController extends Controller
                 $pegawai->delete();
             }
         });
+
+        $laporan->tandaiMulaiDiisi();
 
         return $this->kembaliKeTab($laporan, 'pegawai', 'Pegawai baru dihapus dari laporan.');
     }
@@ -269,6 +279,8 @@ class LaporanBulananController extends Controller
                 'jumlah_p' => $data['jumlah_p'],
             ]);
         }
+
+        $laporan->tandaiMulaiDiisi();
 
         return $this->kembaliKeTab($laporan, 'inventaris', 'Data inventaris & lain-lain berhasil disimpan.');
     }

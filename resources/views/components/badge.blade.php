@@ -2,6 +2,7 @@
 
 @php
     $labelBawaan = [
+        'belum_mulai' => 'Belum Mulai',
         'draft' => 'Draft',
         'diajukan_ke_ks' => 'Diajukan ke KS',
         'dikirim' => 'Dikirim',

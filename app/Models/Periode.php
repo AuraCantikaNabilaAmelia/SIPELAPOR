@@ -32,6 +32,22 @@ class Periode extends Model
         return $this->hasMany(LaporanBulanan::class);
     }
 
+    public function keteranganTenggat(): string
+    {
+        $sisa = (int) now()->startOfDay()->diffInDays($this->tenggat_setor->copy()->startOfDay(), false);
+
+        return match (true) {
+            $sisa > 0 => "{$sisa} hari lagi",
+            $sisa === 0 => 'hari ini',
+            default => 'lewat '.abs($sisa).' hari',
+        };
+    }
+
+    public function scopeTerbaruDulu($query)
+    {
+        return $query->orderByDesc('tahun')->orderByDesc('bulan');
+    }
+
     public function namaBulan(): string
     {
         return [
