@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Periode extends Model
 {
@@ -30,6 +31,11 @@ class Periode extends Model
     public function laporanBulanan(): HasMany
     {
         return $this->hasMany(LaporanBulanan::class);
+    }
+
+    public function rekapMekanisme(): HasOne
+    {
+        return $this->hasOne(RekapMekanisme::class);
     }
 
     public function keteranganTenggat(): string

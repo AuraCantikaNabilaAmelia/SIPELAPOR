@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApelKorwilController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImporPegawaiController;
 use App\Http\Controllers\LaporanBulananController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\PeriodeController;
 use App\Http\Controllers\PersetujuanLaporanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferensiController;
+use App\Http\Controllers\RekapMekanismeController;
 use App\Http\Controllers\RiwayatJabatanController;
 use App\Http\Controllers\SekolahAktifController;
 use App\Http\Controllers\SekolahController;
@@ -88,6 +90,10 @@ Route::middleware('auth')->group(function () {
             ->defaults('judul', 'Kelola Pengguna & Peran');
     });
 
+    Route::get('/rekap-mekanisme/{rekap}/ekspor', [RekapMekanismeController::class, 'ekspor'])
+        ->middleware('role:operator_korwil|korwilcam')
+        ->name('rekap-mekanisme.ekspor');
+
     // Halaman operator Korwil.
     Route::middleware('role:operator_korwil')->prefix('korwil')->name('korwil.')->group(function () {
         Route::get('/periode', [PeriodeController::class, 'index'])->name('periode');
@@ -96,16 +102,22 @@ Route::middleware('auth')->group(function () {
         Route::get('/validasi', [ValidasiLaporanController::class, 'index'])->name('validasi');
         Route::get('/perubahan-pegawai', [StubController::class, 'show'])->name('perubahan-pegawai')
             ->defaults('judul', 'Ringkasan Perubahan Pegawai');
-        Route::get('/apel', [StubController::class, 'show'])->name('apel')
-            ->defaults('judul', 'Apel Korwil');
-        Route::get('/rekap-mekanisme', [StubController::class, 'show'])->name('rekap-mekanisme')
-            ->defaults('judul', 'Rekap Mekanisme');
+        Route::get('/apel', [ApelKorwilController::class, 'index'])->name('apel');
+        Route::put('/apel', [ApelKorwilController::class, 'update'])->name('apel.update');
+
+        Route::get('/rekap-mekanisme', [RekapMekanismeController::class, 'index'])->name('rekap-mekanisme');
+        Route::post('/rekap-mekanisme/periode/{periode}/generate', [RekapMekanismeController::class, 'generate'])->name('rekap-mekanisme.generate');
+        Route::post('/rekap-mekanisme/periode/{periode}/manual', [RekapMekanismeController::class, 'simpanManual'])->name('rekap-mekanisme.manual');
+        Route::delete('/rekap-mekanisme/manual/{manual}', [RekapMekanismeController::class, 'hapusManual'])->name('rekap-mekanisme.manual.hapus');
+        Route::post('/rekap-mekanisme/{rekap}/konfirmasi-keseimbangan', [RekapMekanismeController::class, 'konfirmasiKeseimbangan'])->name('rekap-mekanisme.konfirmasi');
+        Route::post('/rekap-mekanisme/{rekap}/ajukan', [RekapMekanismeController::class, 'ajukan'])->name('rekap-mekanisme.ajukan');
     });
 
     // Halaman korwilcam.
     Route::middleware('role:korwilcam')->prefix('korwilcam')->name('korwilcam.')->group(function () {
-        Route::get('/rekap-mekanisme', [StubController::class, 'show'])->name('rekap-mekanisme')
-            ->defaults('judul', 'Rekap Mekanisme');
+        Route::get('/rekap-mekanisme', [RekapMekanismeController::class, 'index'])->name('rekap-mekanisme');
+        Route::post('/rekap-mekanisme/{rekap}/setujui', [RekapMekanismeController::class, 'setujui'])->name('rekap-mekanisme.setujui');
+        Route::post('/rekap-mekanisme/{rekap}/kembalikan', [RekapMekanismeController::class, 'kembalikan'])->name('rekap-mekanisme.kembalikan');
         Route::get('/laporan', [MonitoringController::class, 'index'])->name('laporan');
     });
 
