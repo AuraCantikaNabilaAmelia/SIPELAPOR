@@ -219,7 +219,7 @@ class LaporanBulananTest extends TestCase
         $laporanA = $this->buatLaporan($sekolahA);
         $operatorB = $this->operatorSekolah($sekolahB);
 
-        $response = $this->actingAs($operatorB)->get("/sekolah-saya/laporan/{$laporanA->id}");
+        $response = $this->actingAs($operatorB)->get("/laporan/{$laporanA->id}");
 
         $response->assertForbidden();
     }
@@ -251,7 +251,7 @@ class LaporanBulananTest extends TestCase
             'siswa' => [$baris->id => ['masuk_l' => 7, 'masuk_p' => 9, 'keluar_l' => 0, 'keluar_p' => 0, 'absen_s' => 0, 'absen_i' => 0, 'absen_a' => 0]],
         ]);
 
-        $response = $this->actingAs($operator)->get("/sekolah-saya/laporan/{$laporan->id}");
+        $response = $this->actingAs($operator)->get("/laporan/{$laporan->id}");
 
         $response->assertOk();
         $response->assertSee("name=\"siswa[{$baris->id}][masuk_l]\" value=\"7\"", false);

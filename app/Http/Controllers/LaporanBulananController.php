@@ -18,6 +18,7 @@ use App\Models\RefGolongan;
 use App\Models\RefJabatan;
 use App\Models\RefMapel;
 use App\Models\RefStatusKepegawaian;
+use App\Services\Laporan\AlurLaporanService;
 use App\Services\Pegawai\DeteksiPerubahanService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +41,21 @@ class LaporanBulananController extends Controller
         return view('sekolah-saya.laporan.index', compact('laporan', 'sekolah'));
     }
 
-    public function show(LaporanBulanan $laporan, DeteksiPerubahanService $deteksi): View
+    public function riwayat(Request $request): View
+    {
+        $sekolah = $request->user()->sekolahAktif();
+
+        $laporan = $sekolah
+            ? LaporanBulanan::where('sekolah_id', $sekolah->id)
+                ->with(['periode', 'statusLog' => fn ($q) => $q->with('pengguna')])
+                ->get()
+                ->sortByDesc(fn (LaporanBulanan $l) => $l->periode->tahun * 100 + $l->periode->bulan)
+            : collect();
+
+        return view('sekolah-saya.riwayat', compact('laporan', 'sekolah'));
+    }
+
+    public function show(LaporanBulanan $laporan, DeteksiPerubahanService $deteksi, AlurLaporanService $alur): View
     {
         $this->authorize('view', $laporan);
 
@@ -57,16 +72,18 @@ class LaporanBulananController extends Controller
             'pegawai.riwayatJabatan.jabatan',
         ]);
 
-        $laporanLalu = $laporan->laporanSebelumnya();
+        $laporan->load(['statusLog.pengguna']);
 
-        $perubahan = $deteksi->pratinjauUntukSekolah($laporan)
+        // Selama draft hanya pratinjau; setelah diajukan pakai hasil resmi yang tersimpan.
+        $perubahan = ($laporan->isDraft() ? $deteksi->pratinjauUntukSekolah($laporan) : $deteksi->tersimpanUntukLaporan($laporan))
             ->load(['pegawai', 'sekolahAsal', 'sekolahTujuan', 'golonganLama', 'golonganBaru', 'jabatanLama', 'jabatanBaru', 'statusKepegawaianLama', 'statusKepegawaianBaru']);
 
-        return view('sekolah-saya.laporan.show', [
+        return view('laporan.show', [
             'laporan' => $laporan,
             'perubahan' => $perubahan,
-            'periodePertama' => ! $laporanLalu,
-            'pesanLaporanLaluDraft' => $laporanLalu?->isDraft() ? $this->pesanLaporanLaluDraft($laporanLalu) : null,
+            'periodePertama' => ! $laporan->adaLaporanSebelumnya(),
+            'hambatanAjukan' => $laporan->isDraft() ? $alur->hambatanAjukan($laporan) : null,
+            'hambatanValidasi' => $laporan->status === 'dikirim' ? $alur->hambatanValidasi($laporan) : null,
             'mapel' => RefMapel::orderBy('nama')->get(),
             'golongan' => RefGolongan::orderBy('jenis')->orderBy('urutan')->get(),
             'jabatan' => RefJabatan::where('kategori', 'sekolah')->orderBy('nama')->get(),
@@ -232,33 +249,6 @@ class LaporanBulananController extends Controller
         return $this->kembaliKeTab($laporan, 'pegawai', 'Pegawai baru dihapus dari laporan.');
     }
 
-    public function ajukan(LaporanBulanan $laporan, DeteksiPerubahanService $deteksi): RedirectResponse
-    {
-        $this->authorize('update', $laporan);
-
-        $laporanLalu = $laporan->laporanSebelumnya();
-
-        if ($laporanLalu?->isDraft()) {
-            return redirect()->route('sekolah-saya.laporan.show', $laporan->id)
-                ->withErrors(['ajukan' => $this->pesanLaporanLaluDraft($laporanLalu)]);
-        }
-
-        $belum = $laporan->pegawai()->where('is_dikonfirmasi', false)->count();
-
-        if ($belum > 0) {
-            return redirect()->route('sekolah-saya.laporan.show', ['laporan' => $laporan->id, 'tab' => 'pegawai'])
-                ->withErrors(['ajukan' => "Laporan belum bisa diajukan: {$belum} pegawai belum dikonfirmasi statusnya."]);
-        }
-
-        DB::transaction(function () use ($laporan, $deteksi) {
-            $deteksi->simpanUntukLaporan($laporan);
-            $laporan->update(['status' => 'diajukan_ke_ks', 'diajukan_pada' => now()]);
-        });
-
-        return redirect()->route('sekolah-saya.laporan.show', $laporan->id)
-            ->with('status', 'Laporan berhasil diajukan ke Kepala Sekolah.');
-    }
-
     public function updateInventaris(UpdateLaporanInventarisRequest $request, LaporanBulanan $laporan): RedirectResponse
     {
         $this->authorize('update', $laporan);
@@ -283,14 +273,9 @@ class LaporanBulananController extends Controller
         return $this->kembaliKeTab($laporan, 'inventaris', 'Data inventaris & lain-lain berhasil disimpan.');
     }
 
-    private function pesanLaporanLaluDraft(LaporanBulanan $laporanLalu): string
-    {
-        return "Laporan belum bisa diajukan: laporan periode {$laporanLalu->periode->label()} masih draft. Selesaikan dan ajukan laporan bulan itu terlebih dahulu.";
-    }
-
     private function kembaliKeTab(LaporanBulanan $laporan, string $tab, string $pesan): RedirectResponse
     {
-        return redirect()->route('sekolah-saya.laporan.show', ['laporan' => $laporan->id, 'tab' => $tab])
+        return redirect()->route('laporan.show', ['laporan' => $laporan->id, 'tab' => $tab])
             ->with('status', $pesan);
     }
 }

@@ -30,6 +30,8 @@
             </form>
         @endif
 
+        <x-notifikasi />
+
         <x-dropdown align="right" width="56">
             <x-slot name="trigger">
                 <button class="flex items-center gap-2 rounded px-2 py-1.5 text-sm text-ink-700 hover:bg-paper-100">

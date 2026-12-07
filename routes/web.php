@@ -3,14 +3,18 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImporPegawaiController;
 use App\Http\Controllers\LaporanBulananController;
+use App\Http\Controllers\LaporanMasukController;
+use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PeriodeController;
+use App\Http\Controllers\PersetujuanLaporanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ReferensiController;
 use App\Http\Controllers\RiwayatJabatanController;
 use App\Http\Controllers\SekolahAktifController;
 use App\Http\Controllers\SekolahController;
 use App\Http\Controllers\StubController;
+use App\Http\Controllers\ValidasiLaporanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,6 +29,17 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::put('/sekolah-aktif', [SekolahAktifController::class, 'update'])->name('sekolah-aktif.update');
+
+    Route::get('/notifikasi/{id}', [NotifikasiController::class, 'buka'])->name('notifikasi.buka');
+    Route::post('/notifikasi/baca-semua', [NotifikasiController::class, 'bacaSemua'])->name('notifikasi.baca-semua');
+
+    // Detail & alur persetujuan laporan dipakai bersama operator, KS, dan Korwil;
+    // hak akses dicek lewat LaporanBulananPolicy.
+    Route::get('/laporan/{laporan}', [LaporanBulananController::class, 'show'])->name('laporan.show');
+    Route::post('/laporan/{laporan}/ajukan', [PersetujuanLaporanController::class, 'ajukan'])->name('laporan.ajukan');
+    Route::post('/laporan/{laporan}/setujui', [PersetujuanLaporanController::class, 'setujui'])->name('laporan.setujui');
+    Route::post('/laporan/{laporan}/validasi', [PersetujuanLaporanController::class, 'validasi'])->name('laporan.validasi');
+    Route::post('/laporan/{laporan}/kembalikan', [PersetujuanLaporanController::class, 'kembalikan'])->name('laporan.kembalikan');
 
     // Data sekolah: daftar & lihat untuk lingkup Korwil, kelola penuh khusus admin.
     Route::middleware('role:admin|operator_korwil|korwilcam')->group(function () {
@@ -78,8 +93,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
         Route::get('/monitoring', [StubController::class, 'show'])->name('monitoring')
             ->defaults('judul', 'Monitoring Setor Laporan');
-        Route::get('/validasi', [StubController::class, 'show'])->name('validasi')
-            ->defaults('judul', 'Validasi Laporan');
+        Route::get('/validasi', [ValidasiLaporanController::class, 'index'])->name('validasi');
         Route::get('/perubahan-pegawai', [StubController::class, 'show'])->name('perubahan-pegawai')
             ->defaults('judul', 'Ringkasan Perubahan Pegawai');
         Route::get('/apel', [StubController::class, 'show'])->name('apel')
@@ -99,25 +113,20 @@ Route::middleware('auth')->group(function () {
     // Halaman operator sekolah.
     Route::middleware('role:operator_sekolah')->prefix('sekolah-saya')->name('sekolah-saya.')->group(function () {
         Route::get('/laporan', [LaporanBulananController::class, 'index'])->name('laporan');
-        Route::get('/laporan/{laporan}', [LaporanBulananController::class, 'show'])->name('laporan.show');
         Route::put('/laporan/{laporan}/siswa', [LaporanBulananController::class, 'updateSiswa'])->name('laporan.siswa');
         Route::put('/laporan/{laporan}/agama', [LaporanBulananController::class, 'updateAgama'])->name('laporan.agama');
         Route::put('/laporan/{laporan}/pegawai', [LaporanBulananController::class, 'updatePegawai'])->name('laporan.pegawai');
         Route::post('/laporan/{laporan}/pegawai', [LaporanBulananController::class, 'storePegawaiBaru'])->name('laporan.pegawai.store');
         Route::delete('/laporan/{laporan}/pegawai/{baris}', [LaporanBulananController::class, 'destroyPegawaiBaru'])->name('laporan.pegawai.destroy');
-        Route::post('/laporan/{laporan}/ajukan', [LaporanBulananController::class, 'ajukan'])->name('laporan.ajukan');
         Route::put('/laporan/{laporan}/inventaris', [LaporanBulananController::class, 'updateInventaris'])->name('laporan.inventaris');
 
-        Route::get('/riwayat', [StubController::class, 'show'])->name('riwayat')
-            ->defaults('judul', 'Riwayat & Status Pengiriman');
+        Route::get('/riwayat', [LaporanBulananController::class, 'riwayat'])->name('riwayat');
     });
 
     // Halaman kepala sekolah.
     Route::middleware('role:kepala_sekolah')->prefix('sekolah-saya')->name('sekolah-saya.')->group(function () {
-        Route::get('/laporan-masuk', [StubController::class, 'show'])->name('laporan-masuk')
-            ->defaults('judul', 'Laporan Masuk');
-        Route::get('/riwayat-persetujuan', [StubController::class, 'show'])->name('riwayat-persetujuan')
-            ->defaults('judul', 'Riwayat Persetujuan');
+        Route::get('/laporan-masuk', [LaporanMasukController::class, 'index'])->name('laporan-masuk');
+        Route::get('/riwayat-persetujuan', [LaporanMasukController::class, 'riwayat'])->name('riwayat-persetujuan');
     });
 });
 

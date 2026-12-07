@@ -72,9 +72,19 @@ class LaporanBulanan extends Model
         return $this->hasMany(LaporanPegawai::class);
     }
 
+    public function statusLog(): HasMany
+    {
+        return $this->hasMany(LaporanStatusLog::class)->orderBy('created_at')->orderBy('id');
+    }
+
     public function isDraft(): bool
     {
         return $this->status === 'draft';
+    }
+
+    public function diKembalikan(): bool
+    {
+        return $this->isDraft() && filled($this->catatan_pengembalian);
     }
 
     public function semuaPegawaiDikonfirmasi(): bool

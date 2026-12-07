@@ -233,20 +233,20 @@ class KonfirmasiPegawaiTest extends TestCase
         $this->laporanJuni->update(['status' => 'draft']);
         $this->simpanPegawai([]);
 
-        $this->actingAs($this->operator)->post("/sekolah-saya/laporan/{$this->laporan->id}/ajukan")
-            ->assertSessionHasErrors(['ajukan' => 'Laporan belum bisa diajukan: laporan periode Juni 2026 masih draft. Selesaikan dan ajukan laporan bulan itu terlebih dahulu.']);
+        $this->actingAs($this->operator)->post("/laporan/{$this->laporan->id}/ajukan")
+            ->assertSessionHasErrors(['status' => 'Laporan belum bisa diajukan: laporan periode Juni 2026 masih draft. Selesaikan dan ajukan laporan bulan itu terlebih dahulu.']);
 
         $this->assertSame('draft', $this->laporan->fresh()->status);
         $this->assertSame(0, PerubahanPegawai::count());
 
-        $this->actingAs($this->operator)->get("/sekolah-saya/laporan/{$this->laporan->id}")
+        $this->actingAs($this->operator)->get("/laporan/{$this->laporan->id}")
             ->assertSee('laporan periode Juni 2026 masih draft');
     }
 
     public function test_laporan_tidak_bisa_diajukan_sebelum_semua_pegawai_dikonfirmasi(): void
     {
-        $this->actingAs($this->operator)->post("/sekolah-saya/laporan/{$this->laporan->id}/ajukan")
-            ->assertSessionHasErrors('ajukan');
+        $this->actingAs($this->operator)->post("/laporan/{$this->laporan->id}/ajukan")
+            ->assertSessionHasErrors('status');
 
         $this->assertSame('draft', $this->laporan->fresh()->status);
         $this->assertSame(0, PerubahanPegawai::count());
@@ -260,7 +260,7 @@ class KonfirmasiPegawaiTest extends TestCase
             'tanggal_sk' => '2026-07-01',
         ]);
 
-        $this->actingAs($this->operator)->post("/sekolah-saya/laporan/{$this->laporan->id}/ajukan")
+        $this->actingAs($this->operator)->post("/laporan/{$this->laporan->id}/ajukan")
             ->assertSessionHasNoErrors();
 
         $laporan = $this->laporan->fresh();
@@ -275,7 +275,7 @@ class KonfirmasiPegawaiTest extends TestCase
     {
         $this->simpanPegawai(['status_konfirmasi' => 'pensiun', 'alasan' => 'Batas usia pensiun']);
 
-        $this->actingAs($this->operator)->get("/sekolah-saya/laporan/{$this->laporan->id}?tab=pegawai")
+        $this->actingAs($this->operator)->get("/laporan/{$this->laporan->id}?tab=pegawai")
             ->assertOk()
             ->assertSee('Ringkasan Perubahan Pegawai')
             ->assertSee('Keluar dari '.$this->sekolah->nama);

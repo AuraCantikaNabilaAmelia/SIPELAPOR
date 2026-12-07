@@ -47,12 +47,13 @@
                         <p class="mt-2 text-sm text-primary-700">Lihat Data Sekolah &rarr;</p>
                     </x-card>
                 </a>
-                <x-card>
-                    <p class="text-sm font-medium text-ink-700">Langkah berikutnya</p>
-                    <p class="mt-1 text-sm text-ink-500">
-                        Kelola periode, monitoring setor, validasi laporan, dan rekap Mekanisme akan tersedia di tahap pengembangan berikutnya.
-                    </p>
-                </x-card>
+                <a href="{{ route('korwil.validasi') }}" class="block">
+                    <x-card class="transition hover:border-primary-300">
+                        <p class="text-sm text-ink-500">Laporan menunggu validasi</p>
+                        <p class="mt-1 text-2xl font-semibold text-ink-900">{{ $jumlahMenungguValidasi }} laporan</p>
+                        <p class="mt-2 text-sm text-primary-700">Buka Validasi Laporan &rarr;</p>
+                    </x-card>
+                </a>
             </div>
         @endrole
 
@@ -92,7 +93,7 @@
                             <p class="text-sm text-ink-500">Laporan periode {{ $laporanAktif->periode->label() }}</p>
                             <x-badge :status="$laporanAktif->status" class="mt-1" />
                         </div>
-                        <x-button href="{{ route('sekolah-saya.laporan.show', $laporanAktif->id) }}" variant="secondary">{{ $laporanAktif->isDraft() ? 'Isi Laporan' : 'Lihat Laporan' }}</x-button>
+                        <x-button href="{{ route('laporan.show', $laporanAktif->id) }}" variant="secondary">{{ $laporanAktif->isDraft() ? 'Isi Laporan' : 'Lihat Laporan' }}</x-button>
                     </div>
                 @elseif ($sekolah)
                     <p class="mt-4 text-sm text-ink-500">Belum ada periode yang dibuka oleh Korwil saat ini.</p>
@@ -116,9 +117,12 @@
                 @else
                     <p class="mt-1 text-sm text-ink-500">Akun ini belum dihubungkan ke sekolah manapun. Hubungi admin.</p>
                 @endif
-                <p class="mt-4 text-sm text-ink-500">
-                    Laporan masuk untuk ditinjau akan tersedia di tahap pengembangan berikutnya.
-                </p>
+                @if ($sekolah)
+                    <div class="mt-4 flex items-center justify-between rounded border border-border p-3">
+                        <p class="text-sm text-ink-700">{{ $jumlahLaporanMasuk }} laporan menunggu persetujuan Anda</p>
+                        <x-button href="{{ route('sekolah-saya.laporan-masuk') }}" variant="secondary">Laporan Masuk</x-button>
+                    </div>
+                @endif
             </x-card>
         @endrole
     </div>

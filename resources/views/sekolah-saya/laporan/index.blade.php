@@ -9,7 +9,7 @@
                     <td class="px-4 py-3"><x-badge :status="$satuLaporan->status" /></td>
                     <td class="px-4 py-3 text-ink-700">{{ $satuLaporan->hari_sekolah_efektif ?? '—' }}</td>
                     <td class="px-4 py-3 text-right">
-                        <a href="{{ route('sekolah-saya.laporan.show', $satuLaporan->id) }}" class="text-sm text-primary-700 hover:underline">
+                        <a href="{{ route('laporan.show', $satuLaporan->id) }}" class="text-sm text-primary-700 hover:underline">
                             {{ $satuLaporan->isDraft() ? 'Isi Laporan' : 'Lihat' }}
                         </a>
                     </td>

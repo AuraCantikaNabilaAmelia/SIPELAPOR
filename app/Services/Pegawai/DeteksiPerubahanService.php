@@ -37,6 +37,19 @@ class DeteksiPerubahanService
     }
 
     /**
+     * Hasil resmi yang sudah tersimpan untuk sekolah & periode laporan ini.
+     *
+     * @return Collection<int, PerubahanPegawai>
+     */
+    public function tersimpanUntukLaporan(LaporanBulanan $laporan): Collection
+    {
+        return PerubahanPegawai::where('periode_id', $laporan->periode_id)
+            ->where(fn ($q) => $q->where('sekolah_asal_id', $laporan->sekolah_id)->orWhere('sekolah_tujuan_id', $laporan->sekolah_id))
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
      * Simpan hasil resmi untuk satu sekolah (dipanggil saat diajukan, dan bisa
      * dipanggil ulang saat validasi Korwil). Idempoten.
      */

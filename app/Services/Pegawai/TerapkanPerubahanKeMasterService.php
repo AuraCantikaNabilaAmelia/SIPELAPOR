@@ -11,6 +11,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Menerapkan konfirmasi pegawai di laporan_pegawai ke data master
  * (riwayat_jabatan & pegawai). Dipanggil saat laporan divalidasi Korwil.
+ *
+ * Acuannya riwayat_jabatan yang AKTIF saat ini di sekolah itu, bukan snapshot
+ * di laporan_pegawai, supaya usulan yang terbawa ke bulan berikutnya (atau
+ * penerapan ulang) tidak diterapkan dua kali.
  */
 class TerapkanPerubahanKeMasterService
 {
@@ -24,8 +28,14 @@ class TerapkanPerubahanKeMasterService
 
     private function terapkan(LaporanBulanan $laporan, LaporanPegawai $baris): void
     {
+        $aktif = RiwayatJabatan::where('pegawai_id', $baris->pegawai_id)
+            ->where('unit', 'sekolah')
+            ->where('sekolah_id', $laporan->sekolah_id)
+            ->where('is_aktif', true)
+            ->first();
+
         if ($baris->isKeluar()) {
-            $baris->riwayatJabatan?->update(['is_aktif' => false]);
+            $aktif?->update(['is_aktif' => false]);
 
             $berhentiBekerja = $baris->status_konfirmasi !== 'mutasi_keluar';
 
@@ -36,10 +46,19 @@ class TerapkanPerubahanKeMasterService
             return;
         }
 
-        if (! $baris->riwayatJabatan) {
-            $this->buatPenempatanBaru($laporan, $baris);
-        } elseif ($this->adaUsulanGolonganAtauJabatan($baris)) {
-            $this->buatVersiRiwayatBaru($baris);
+        $riwayat = match (true) {
+            ! $aktif => $this->buatPenempatanBaru($laporan, $baris),
+            ! $baris->riwayat_jabatan_id => $aktif,
+            default => $this->sesuaikanRiwayat($baris, $aktif),
+        };
+
+        if ($baris->riwayat_jabatan_id !== $riwayat->id) {
+            $baris->update(['riwayat_jabatan_id' => $riwayat->id]);
+        }
+
+        // Pegawai yang dibuat dari form laporan baru diaktifkan setelah divalidasi.
+        if (! $baris->pegawai->is_aktif) {
+            $baris->pegawai->update(['is_aktif' => true]);
         }
 
         if ($baris->status_kepegawaian_id && $baris->pegawai->status_kepegawaian_id != $baris->status_kepegawaian_id) {
@@ -47,37 +66,33 @@ class TerapkanPerubahanKeMasterService
         }
     }
 
-    private function adaUsulanGolonganAtauJabatan(LaporanPegawai $baris): bool
+    private function sesuaikanRiwayat(LaporanPegawai $baris, RiwayatJabatan $aktif): RiwayatJabatan
     {
-        return $baris->golonganEfektifId() != $baris->riwayatJabatan->golongan_id
-            || $baris->jabatanEfektifId() != $baris->riwayatJabatan->jabatan_id;
-    }
+        $golongan = $baris->golongan_baru_id ?? $aktif->golongan_id;
+        $jabatan = $baris->jabatan_baru_id ?? $aktif->jabatan_id;
 
-    private function buatVersiRiwayatBaru(LaporanPegawai $baris): void
-    {
-        $lama = $baris->riwayatJabatan;
-        $golonganBerubah = $baris->golonganEfektifId() != $lama->golongan_id;
+        if ($golongan == $aktif->golongan_id && $jabatan == $aktif->jabatan_id) {
+            return $aktif;
+        }
 
-        $lama->update(['is_aktif' => false]);
+        $aktif->update(['is_aktif' => false]);
 
-        $baru = RiwayatJabatan::create([
-            'pegawai_id' => $lama->pegawai_id,
-            'unit' => $lama->unit,
-            'sekolah_id' => $lama->sekolah_id,
-            'jabatan_id' => $baris->jabatanEfektifId(),
-            'golongan_id' => $baris->golonganEfektifId(),
+        return RiwayatJabatan::create([
+            'pegawai_id' => $aktif->pegawai_id,
+            'unit' => $aktif->unit,
+            'sekolah_id' => $aktif->sekolah_id,
+            'jabatan_id' => $jabatan,
+            'golongan_id' => $golongan,
             // Form laporan tidak meminta TMT terpisah, jadi TMT golongan baru diambil dari tanggal SK.
-            'tmt_golongan' => $golonganBerubah ? $baris->tanggal_sk : $lama->tmt_golongan,
-            'nomor_sk' => $baris->nomor_sk ?? $lama->nomor_sk,
-            'tanggal_sk' => $baris->tanggal_sk ?? $lama->tanggal_sk,
-            'is_plt' => $lama->is_plt,
+            'tmt_golongan' => $golongan != $aktif->golongan_id ? $baris->tanggal_sk : $aktif->tmt_golongan,
+            'nomor_sk' => $baris->nomor_sk ?? $aktif->nomor_sk,
+            'tanggal_sk' => $baris->tanggal_sk ?? $aktif->tanggal_sk,
+            'is_plt' => $aktif->is_plt,
             'is_aktif' => true,
         ]);
-
-        $baris->update(['riwayat_jabatan_id' => $baru->id]);
     }
 
-    private function buatPenempatanBaru(LaporanBulanan $laporan, LaporanPegawai $baris): void
+    private function buatPenempatanBaru(LaporanBulanan $laporan, LaporanPegawai $baris): RiwayatJabatan
     {
         // Pindahan dari SD lain yang sudah dikonfirmasi keluar di periode yang sama:
         // penempatan lamanya ditutup dulu supaya aturan satu-sekolah tidak menolak.
@@ -91,32 +106,25 @@ class TerapkanPerubahanKeMasterService
                 ->select('riwayat_jabatan_id'))
             ->update(['is_aktif' => false]);
 
-        $bolehDitambahkan = RiwayatJabatan::bolehDitambahkan(
-            $baris->pegawai_id, 'sekolah', $laporan->sekolah_id, $baris->jabatan_baru_id, $baris->is_plt
-        );
+        // Tanpa riwayat aktif: pakai usulan di laporan, atau snapshot kalau penempatan lama sudah ditutup.
+        $jabatan = $baris->jabatanEfektifId();
+        $isPlt = $baris->isPltEfektif();
 
-        if (! $bolehDitambahkan) {
+        if (! RiwayatJabatan::bolehDitambahkan($baris->pegawai_id, 'sekolah', $laporan->sekolah_id, $jabatan, $isPlt)) {
             throw new DomainException("Pegawai {$baris->pegawai->nama} masih aktif di sekolah lain.");
         }
 
-        $riwayat = RiwayatJabatan::create([
+        return RiwayatJabatan::create([
             'pegawai_id' => $baris->pegawai_id,
             'unit' => 'sekolah',
             'sekolah_id' => $laporan->sekolah_id,
-            'jabatan_id' => $baris->jabatan_baru_id,
-            'golongan_id' => $baris->golongan_baru_id,
-            'tmt_golongan' => $baris->golongan_baru_id ? $baris->tanggal_sk : null,
+            'jabatan_id' => $jabatan,
+            'golongan_id' => $baris->golonganEfektifId(),
+            'tmt_golongan' => $baris->golongan_baru_id ? $baris->tanggal_sk : $baris->riwayatJabatan?->tmt_golongan,
             'nomor_sk' => $baris->nomor_sk,
             'tanggal_sk' => $baris->tanggal_sk,
-            'is_plt' => $baris->is_plt,
+            'is_plt' => $isPlt,
             'is_aktif' => true,
         ]);
-
-        $baris->update(['riwayat_jabatan_id' => $riwayat->id]);
-
-        // Pegawai yang dibuat dari form laporan baru diaktifkan setelah divalidasi.
-        if (! $baris->pegawai->is_aktif) {
-            $baris->pegawai->update(['is_aktif' => true]);
-        }
     }
 }

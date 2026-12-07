@@ -169,4 +169,62 @@ class TerapkanPerubahanKeMasterServiceTest extends TestCase
         $this->assertTrue($riwayatA->fresh()->is_aktif);
         $this->assertSame(2, $pegawai->riwayatJabatanAktif()->count());
     }
+
+    public function test_menerapkan_dua_kali_tidak_membuat_riwayat_ganda(): void
+    {
+        $pegawai = $this->pegawaiBerstatus('pns');
+        $riwayat = $this->penempatan($pegawai, $this->sekolahA);
+        $laporan = $this->laporan($this->sekolahA, 7);
+        $this->baris($laporan, $pegawai, $riwayat, ['golongan_baru_id' => $this->golonganId('III/b'), 'tanggal_sk' => '2026-07-01']);
+
+        $this->terapkan->terapkanUntukLaporan($laporan);
+        $this->terapkan->terapkanUntukLaporan($laporan);
+
+        $this->assertSame(2, RiwayatJabatan::where('pegawai_id', $pegawai->id)->count());
+        $this->assertSame([$this->golonganId('III/b')], $pegawai->riwayatJabatanAktif()->pluck('golongan_id')->all());
+    }
+
+    public function test_usulan_yang_sudah_sama_dengan_riwayat_aktif_dilewati(): void
+    {
+        $pegawai = $this->pegawaiBerstatus('pns');
+        $riwayatLama = $this->penempatan($pegawai, $this->sekolahA, ['is_aktif' => false]);
+        $riwayatAktif = $this->penempatan($pegawai, $this->sekolahA, ['golongan_id' => $this->golonganId('III/b'), 'jabatan_id' => $riwayatLama->jabatan_id]);
+        $laporan = $this->laporan($this->sekolahA, 7);
+        $baris = $this->baris($laporan, $pegawai, $riwayatLama, ['golongan_baru_id' => $this->golonganId('III/b')]);
+
+        $this->terapkan->terapkanUntukLaporan($laporan);
+
+        $this->assertSame(2, RiwayatJabatan::where('pegawai_id', $pegawai->id)->count());
+        $this->assertSame($riwayatAktif->id, $baris->fresh()->riwayat_jabatan_id);
+    }
+
+    public function test_keluar_pada_riwayat_yang_sudah_nonaktif_dilewati(): void
+    {
+        $pegawai = $this->pegawaiBerstatus('pns');
+        $riwayat = $this->penempatan($pegawai, $this->sekolahA, ['is_aktif' => false]);
+        $laporan = $this->laporan($this->sekolahA, 7);
+        $this->baris($laporan, $pegawai, $riwayat, ['status_konfirmasi' => 'mutasi_keluar', 'alasan' => 'pindah']);
+
+        $this->terapkan->terapkanUntukLaporan($laporan);
+
+        $this->assertSame(1, RiwayatJabatan::where('pegawai_id', $pegawai->id)->count());
+        $this->assertFalse($riwayat->fresh()->is_aktif);
+    }
+
+    public function test_pegawai_baru_yang_sudah_aktif_di_sekolah_itu_dilewati(): void
+    {
+        $pegawai = $this->pegawaiBerstatus('pppk');
+        $riwayat = $this->penempatan($pegawai, $this->sekolahA);
+        $laporan = $this->laporan($this->sekolahA, 7);
+        $baris = $this->baris($laporan, $pegawai, null, [
+            'status_konfirmasi' => 'baru',
+            'alasan' => 'cpns_pppk_baru',
+            'jabatan_baru_id' => $riwayat->jabatan_id,
+        ]);
+
+        $this->terapkan->terapkanUntukLaporan($laporan);
+
+        $this->assertSame(1, RiwayatJabatan::where('pegawai_id', $pegawai->id)->count());
+        $this->assertSame($riwayat->id, $baris->fresh()->riwayat_jabatan_id);
+    }
 }

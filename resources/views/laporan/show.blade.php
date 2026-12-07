@@ -1,7 +1,6 @@
 @php
-    $bisaDiubah = $laporan->isDraft();
+    $bisaDiubah = auth()->user()->can('update', $laporan);
     $tabAktif = request('tab', 'siswa');
-    $belumDikonfirmasi = $laporan->pegawai->where('is_dikonfirmasi', false)->count();
 @endphp
 
 <x-app-layout :title="'Laporan '.$laporan->periode->label()">
@@ -10,33 +9,8 @@
             <h1 class="text-lg font-semibold text-ink-900">{{ $laporan->sekolah->nama }}</h1>
             <p class="text-sm text-ink-500">Periode {{ $laporan->periode->label() }}</p>
         </div>
-        <div class="flex flex-col items-end gap-2">
-            <x-badge :status="$laporan->status" />
-            @if ($bisaDiubah)
-                <x-button type="button" :disabled="$belumDikonfirmasi > 0 || $pesanLaporanLaluDraft" x-data="" x-on:click="$dispatch('open-modal', 'ajukan-laporan')">
-                    Ajukan ke Kepala Sekolah
-                </x-button>
-                @if ($pesanLaporanLaluDraft)
-                    <p class="max-w-xs text-right text-xs text-ink-500">{{ $pesanLaporanLaluDraft }}</p>
-                @elseif ($belumDikonfirmasi > 0)
-                    <p class="text-xs text-ink-500">{{ $belumDikonfirmasi }} pegawai belum dikonfirmasi di tab Pegawai.</p>
-                @endif
-            @endif
-        </div>
+        <x-aksi-laporan :laporan="$laporan" :hambatan-ajukan="$hambatanAjukan" :hambatan-validasi="$hambatanValidasi" />
     </div>
-
-    @if ($bisaDiubah)
-        <x-modal-confirm name="ajukan-laporan" title="Ajukan laporan ke Kepala Sekolah?">
-            <x-slot:description>Setelah diajukan, laporan tidak bisa diubah lagi kecuali dikembalikan. Perubahan pegawai periode ini akan dicatat resmi.</x-slot:description>
-            <form method="POST" action="{{ route('sekolah-saya.laporan.ajukan', $laporan->id) }}" id="form-ajukan-laporan">
-                @csrf
-            </form>
-            <x-slot:footer>
-                <x-button variant="secondary" type="button" x-on:click="$dispatch('close')">Batal</x-button>
-                <x-button type="submit" form="form-ajukan-laporan">Ajukan</x-button>
-            </x-slot:footer>
-        </x-modal-confirm>
-    @endif
 
     @if ($errors->any())
         <x-alert variant="danger" class="mb-4">
@@ -48,9 +22,14 @@
         </x-alert>
     @endif
 
-    @unless ($bisaDiubah)
-        <x-alert variant="warning" class="mb-4">Laporan ini sudah tidak berstatus draft, sehingga tidak dapat diubah lagi.</x-alert>
-    @endunless
+    @if ($laporan->diKembalikan())
+        <x-alert variant="warning" class="mb-4">
+            <p class="font-medium">Laporan dikembalikan untuk diperbaiki</p>
+            <p class="mt-1">{{ $laporan->catatan_pengembalian }}</p>
+        </x-alert>
+    @elseif (! $laporan->isDraft() && auth()->user()->can('ajukan', $laporan))
+        <x-alert variant="info" class="mb-4">Laporan sudah diajukan dan hanya bisa dibaca. Laporan bisa diubah lagi kalau dikembalikan oleh Kepala Sekolah atau Korwil.</x-alert>
+    @endif
 
     <x-tabs
         :active="$tabAktif"
@@ -87,7 +66,7 @@
                 </x-table>
 
                 <p class="mt-2 text-xs text-ink-500">Akhir bulan ini dihitung otomatis: akhir bulan lalu + masuk − keluar.</p>
-                @if ($laporan->siswa->contains(fn ($baris) => ! $baris->akhir_lalu_terkunci))
+                @if ($bisaDiubah && $laporan->siswa->contains(fn ($baris) => ! $baris->akhir_lalu_terkunci))
                     <p class="mt-1 text-xs text-ink-500">Akhir bulan lalu bisa diisi manual karena ini laporan periode pertama untuk sekolah Anda.</p>
                 @endif
 
@@ -133,12 +112,16 @@
             <x-card title="Ringkasan Perubahan Pegawai" class="mb-6">
                 <x-ringkasan-perubahan
                     :perubahan="$perubahan"
-                    :kosong="$periodePertama
-                        ? 'Ini laporan pertama sekolah Anda: daftar pegawai menjadi data dasar, belum ada perubahan yang dibandingkan.'
-                        : 'Belum ada perubahan terdeteksi. Konfirmasi status pegawai lalu simpan untuk melihat pratinjau.'"
+                    :kosong="match (true) {
+                        $periodePertama => 'Ini laporan pertama sekolah ini: daftar pegawai menjadi data dasar, belum ada perubahan yang dibandingkan.',
+                        $laporan->isDraft() => 'Belum ada perubahan terdeteksi. Konfirmasi status pegawai lalu simpan untuk melihat pratinjau.',
+                        default => 'Tidak ada perubahan pegawai yang tercatat.',
+                    }"
                 />
-                @if ($bisaDiubah && ! $periodePertama)
-                    <p class="mt-3 text-xs text-ink-500">Pratinjau dari data yang sudah disimpan. Dicatat resmi saat laporan diajukan.</p>
+                @if (! $periodePertama)
+                    <p class="mt-3 text-xs text-ink-500">
+                        {{ $laporan->isDraft() ? 'Pratinjau dari data yang sudah disimpan. Dicatat resmi saat laporan diajukan.' : 'Perubahan resmi yang tercatat saat laporan diajukan.' }}
+                    </p>
                 @endif
             </x-card>
 
@@ -344,4 +327,8 @@
             </form>
         </div>
     </x-tabs>
+
+    <x-card title="Riwayat Status" class="mt-8">
+        <x-timeline-status :log="$laporan->statusLog" />
+    </x-card>
 </x-app-layout>

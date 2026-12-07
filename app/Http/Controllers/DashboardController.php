@@ -38,7 +38,17 @@ class DashboardController extends Controller
                 ->first();
         }
 
+        $jumlahMenungguValidasi = $user->hasRole('operator_korwil')
+            ? LaporanBulanan::where('status', 'dikirim')->count()
+            : null;
+
+        $jumlahLaporanMasuk = $user->hasRole('kepala_sekolah') && $user->sekolahAktif()
+            ? LaporanBulanan::where('sekolah_id', $user->sekolahAktif()->id)->where('status', 'diajukan_ke_ks')->count()
+            : null;
+
         return view('dashboard', [
+            'jumlahMenungguValidasi' => $jumlahMenungguValidasi,
+            'jumlahLaporanMasuk' => $jumlahLaporanMasuk,
             'peran' => $peran,
             'jumlahSekolah' => $jumlahSekolah,
             'jumlahPegawai' => $jumlahPegawai,
