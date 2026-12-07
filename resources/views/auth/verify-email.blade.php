@@ -20,9 +20,7 @@
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="rounded text-sm text-ink-500 underline hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
-                Keluar
-            </button>
+            <x-button variant="link">Keluar</x-button>
         </form>
     </div>
 </x-guest-layout>

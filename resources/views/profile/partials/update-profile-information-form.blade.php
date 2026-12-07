@@ -21,9 +21,7 @@
                 <div>
                     <p class="mt-2 text-sm text-ink-700">
                         Alamat email Anda belum diverifikasi.
-                        <button form="send-verification" class="rounded text-sm text-ink-700 underline hover:text-ink-900 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
-                            Kirim ulang email verifikasi.
-                        </button>
+                        <x-button variant="link" form="send-verification">Kirim ulang email verifikasi.</x-button>
                     </p>
 
                     @if (session('status') === 'verification-link-sent')

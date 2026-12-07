@@ -4,6 +4,7 @@
     $kelas = match ($variant) {
         'secondary' => 'btn-secondary',
         'danger' => 'btn-danger',
+        'link' => 'btn-link',
         default => 'btn-primary',
     };
 @endphp

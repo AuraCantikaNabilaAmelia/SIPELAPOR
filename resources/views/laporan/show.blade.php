@@ -12,15 +12,7 @@
         <x-aksi-laporan :laporan="$laporan" :hambatan-ajukan="$hambatanAjukan" :hambatan-validasi="$hambatanValidasi" />
     </div>
 
-    @if ($errors->any())
-        <x-alert variant="danger" class="mb-4">
-            <ul class="list-inside list-disc">
-                @foreach ($errors->all() as $pesan)
-                    <li>{{ $pesan }}</li>
-                @endforeach
-            </ul>
-        </x-alert>
-    @endif
+    <x-daftar-error />
 
     @if ($laporan->diKembalikan())
         <x-alert variant="warning" class="mb-4">

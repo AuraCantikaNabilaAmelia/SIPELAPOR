@@ -35,6 +35,7 @@ class PegawaiSeeder extends Seeder
             return;
         }
 
+        mt_srand(2026);
         $this->golongan = RefGolongan::pluck('id', 'kode')->all();
         $this->jabatan = RefJabatan::pluck('id', 'kode')->all();
         $this->statusPns = RefStatusKepegawaian::where('kode', 'pns')->firstOrFail()->id;
@@ -85,98 +86,95 @@ class PegawaiSeeder extends Seeder
         $this->buatPegawaiTambahan(Sekolah::orderBy('id')->get()->values(), $nip);
     }
 
+    /**
+     * Pegawai dummy tambahan dengan sebaran mengikuti angka agregat Rekap ASN
+     * asli (± 28% PNS terkumpul di III/b–III/c, ± 72% PPPK mayoritas IX, tendik
+     * & penjaga PPPK paruh waktu; golongan II sedikit, golongan I hampir nihil).
+     * Acak memakai seed tetap (mt_srand di run) supaya data demo sama setiap seed ulang.
+     */
     private function buatPegawaiTambahan($semuaSekolah, int $nip): void
     {
         $namaDepanL = ['Agus', 'Budi', 'Joko', 'Slamet', 'Hadi', 'Eko', 'Bambang', 'Sutrisno', 'Wahyu', 'Teguh', 'Hendra', 'Supriyadi', 'Yusuf', 'Dedi', 'Rudi', 'Fajar', 'Arief', 'Heru', 'Nanang', 'Sugiarto'];
         $namaDepanP = ['Siti', 'Dewi', 'Sri', 'Ani', 'Rina', 'Yuni', 'Wati', 'Indah', 'Nur', 'Endang', 'Titik', 'Umi', 'Fitri', 'Diah', 'Kartika', 'Ratna', 'Puji', 'Tutik', 'Dwi', 'Lestari'];
         $namaBelakang = ['Setiawan', 'Wijaya', 'Kurniawan', 'Prasetyo', 'Susanto', 'Handayani', 'Lestari', 'Pratama', 'Wahyuni', 'Astuti', 'Mulyani', 'Nugroho', 'Saputra', 'Rahayu', 'Hidayat', 'Purnomo', 'Wulandari', 'Kusuma', 'Santoso', 'Marlina'];
-        $golonganGuruPns = ['II/a', 'II/b', 'II/c', 'II/d', 'III/a', 'III/b', 'III/c', 'III/d', 'IV/a'];
-        $golonganPppk = ['I', 'V', 'IX'];
 
-        $namaAcak = function (string $lp) use ($namaDepanL, $namaDepanP, $namaBelakang) {
-            $depan = $lp === 'L' ? $namaDepanL[array_rand($namaDepanL)] : $namaDepanP[array_rand($namaDepanP)];
-            $belakang = $namaBelakang[array_rand($namaBelakang)];
+        $golKs = ['III/b' => 15, 'III/c' => 40, 'III/d' => 15, 'IV/a' => 15, 'IV/b' => 15];
+        $golGuruPns = ['II/d' => 3, 'III/a' => 12, 'III/b' => 35, 'III/c' => 28, 'III/d' => 10, 'IV/a' => 7, 'IV/b' => 5];
+        $golPppk = ['IX' => 97, 'V' => 2, 'I' => 1];
 
-            return "{$depan} {$belakang}, S.Pd.SD";
+        $acak = fn (array $daftar) => $daftar[mt_rand(0, count($daftar) - 1)];
+        $peluang = fn (int $persen) => mt_rand(1, 100) <= $persen;
+        $tambah = function (string $jabatan, int $sekolahId, string $status, ?string $golongan, string $pendidikan = 'S1') use (&$nip, $acak, $namaDepanL, $namaDepanP, $namaBelakang) {
+            $lp = mt_rand(0, 1) ? 'L' : 'P';
+            $nama = ($lp === 'L' ? $acak($namaDepanL) : $acak($namaDepanP)).' '.$acak($namaBelakang).($pendidikan === 'S1' ? ', S.Pd.SD' : '');
+            $statusId = ['pns' => $this->statusPns, 'pppk' => $this->statusPppk, 'pppk_pw' => $this->statusPppkPw, 'non_asn' => $this->statusNonAsn][$status];
+
+            $this->buatRiwayat(
+                $this->buatPegawaiBaru($status === 'non_asn' ? null : ++$nip, $nama, $lp, $statusId, $pendidikan),
+                'sekolah', $sekolahId, $jabatan, $golongan
+            );
+        };
+        // Guru: PNS dengan golongan PNS, PPPK penuh/paruh waktu dengan golongan PPPK.
+        $guru = function (string $jabatan, int $sekolahId, int $persenPns, int $persenPw = 0) use ($tambah, $golGuruPns, $golPppk) {
+            $acakStatus = mt_rand(1, 100);
+            match (true) {
+                $acakStatus <= $persenPns => $tambah($jabatan, $sekolahId, 'pns', $this->pilihBerbobot($golGuruPns)),
+                $acakStatus <= $persenPns + $persenPw => $tambah($jabatan, $sekolahId, 'pppk_pw', 'IX'),
+                default => $tambah($jabatan, $sekolahId, 'pppk', $this->pilihBerbobot($golPppk)),
+            };
         };
 
         foreach ($semuaSekolah as $i => $sekolahSatu) {
+            $id = $sekolahSatu->id;
+
             // 4 sekolah pertama sudah punya KS dari data kurasi di atas.
             if ($i >= 4) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $nip++;
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
-                    'sekolah', $sekolahSatu->id, 'KS', $golonganGuruPns[array_rand($golonganGuruPns)]
-                );
+                $tambah('KS', $id, 'pns', $this->pilihBerbobot($golKs));
             }
 
-            foreach (range(1, random_int(3, 5)) as $ignore) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $nip++;
-                $acakStatus = random_int(1, 100);
-                [$statusId, $golongan] = match (true) {
-                    $acakStatus <= 80 => [$this->statusPns, $golonganGuruPns[array_rand($golonganGuruPns)]],
-                    $acakStatus <= 95 => [$this->statusPppk, $golonganPppk[array_rand($golonganPppk)]],
-                    default => [$this->statusPppkPw, $golonganPppk[array_rand($golonganPppk)]],
+            foreach (range(1, mt_rand(4, 6)) as $ignore) {
+                $guru('GK', $id, persenPns: 28, persenPw: 6);
+            }
+            if ($peluang(90)) {
+                $guru('GPAI', $id, persenPns: 25);
+            }
+            if ($peluang(35)) {
+                $guru('PJOK', $id, persenPns: 20);
+            }
+            if ($peluang(8)) {
+                $guru('GPAK', $id, persenPns: 30);
+            }
+            if ($peluang(5)) {
+                $guru('GPAB', $id, persenPns: 0);
+            }
+
+            if ($peluang(55)) {
+                match ($this->pilihBerbobot(['pppk_pw' => 70, 'non_asn' => 25, 'pns' => 5])) {
+                    'pppk_pw' => $tambah('TDK', $id, 'pppk_pw', 'V', 'SMA'),
+                    'non_asn' => $tambah('TDK', $id, 'non_asn', null, 'SMA'),
+                    'pns' => $tambah('TDK', $id, 'pns', 'II/b', 'SMA'),
                 };
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $statusId, 'S1'),
-                    'sekolah', $sekolahSatu->id, 'GK', $golongan
-                );
             }
-
-            if (random_int(1, 100) <= 90) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $nip++;
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
-                    'sekolah', $sekolahSatu->id, 'GPAI', $golonganGuruPns[array_rand($golonganGuruPns)]
-                );
-            }
-
-            if (random_int(1, 100) <= 35) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $nip++;
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
-                    'sekolah', $sekolahSatu->id, 'PJOK', $golonganGuruPns[array_rand($golonganGuruPns)]
-                );
-            }
-
-            if (random_int(1, 100) <= 10) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $nip++;
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru($nip, $namaAcak($lp), $lp, $this->statusPns, 'S1'),
-                    'sekolah', $sekolahSatu->id, 'GPAK', $golonganGuruPns[array_rand($golonganGuruPns)]
-                );
-            }
-
-            if (random_int(1, 100) <= 55) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $iniPns = random_int(1, 100) <= 40;
-                $nip = $iniPns ? $nip + 1 : $nip;
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru(
-                        $iniPns ? $nip : null,
-                        $namaAcak($lp),
-                        $lp,
-                        $iniPns ? $this->statusPns : $this->statusNonAsn,
-                        'SMA'
-                    ),
-                    'sekolah', $sekolahSatu->id, 'TDK', $iniPns ? 'I/d' : null
-                );
-            }
-
-            if (random_int(1, 100) <= 70) {
-                $lp = random_int(0, 1) ? 'L' : 'P';
-                $this->buatRiwayat(
-                    $this->buatPegawaiBaru(null, $namaAcak($lp), $lp, $this->statusNonAsn, 'SMA'),
-                    'sekolah', $sekolahSatu->id, 'PNJ', null
-                );
+            if ($peluang(70)) {
+                $status = $this->pilihBerbobot(['pppk_pw' => 65, 'pppk' => 10, 'non_asn' => 25]);
+                $tambah('PNJ', $id, $status, $status === 'non_asn' ? null : 'V', 'SMA');
             }
         }
+    }
+
+    /**
+     * @param  array<string, int>  $bobot  nilai => bobot
+     */
+    private function pilihBerbobot(array $bobot): string
+    {
+        $titik = mt_rand(1, array_sum($bobot));
+        foreach ($bobot as $nilai => $b) {
+            if (($titik -= $b) <= 0) {
+                return (string) $nilai;
+            }
+        }
+
+        return (string) array_key_last($bobot);
     }
 
     private function buatPegawai(?int $nip, string $nama, string $lp, int $statusId, string $tingkatPendidikan): Pegawai
@@ -241,7 +239,7 @@ class PegawaiSeeder extends Seeder
             [
                 'golongan_id' => $kodeGolongan ? ($this->golongan[$kodeGolongan] ?? null) : null,
                 'tmt_golongan' => '2022-04-01',
-                'nomor_sk' => '800/'.random_int(100, 999).'/2022',
+                'nomor_sk' => '800/'.mt_rand(100, 999).'/2022',
                 'tanggal_sk' => '2022-04-01',
                 'is_plt' => $isPlt,
                 'is_aktif' => true,

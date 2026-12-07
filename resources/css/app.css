@@ -44,6 +44,10 @@
         @apply inline-flex items-center justify-center rounded border border-transparent bg-status-dikembalikan px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-status-dikembalikan disabled:opacity-50;
     }
 
+    .btn-link {
+        @apply inline rounded text-sm text-ink-500 underline hover:text-ink-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500;
+    }
+
     .form-label {
         @apply mb-1 block text-sm font-medium text-ink-700;
     }
@@ -53,7 +57,7 @@
     }
 
     .badge {
-        @apply inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium;
+        @apply inline-flex items-center whitespace-nowrap rounded-sm px-2 py-0.5 text-xs font-medium;
     }
 
     .badge-belum_mulai { @apply border border-border bg-white text-ink-400; }

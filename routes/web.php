@@ -16,7 +16,8 @@ use App\Http\Controllers\RekapMekanismeController;
 use App\Http\Controllers\RiwayatJabatanController;
 use App\Http\Controllers\SekolahAktifController;
 use App\Http\Controllers\SekolahController;
-use App\Http\Controllers\StubController;
+use App\Http\Controllers\PenggunaController;
+use App\Http\Controllers\PerubahanPegawaiController;
 use App\Http\Controllers\ValidasiLaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -86,8 +87,8 @@ Route::middleware('auth')->group(function () {
         Route::post('/impor/preview', [ImporPegawaiController::class, 'preview'])->name('impor.preview');
         Route::post('/impor/simpan', [ImporPegawaiController::class, 'store'])->name('impor.store');
 
-        Route::get('/pengguna', [StubController::class, 'show'])->name('pengguna')
-            ->defaults('judul', 'Kelola Pengguna & Peran');
+        Route::resource('pengguna', PenggunaController::class)->except('show')->parameters(['pengguna' => 'pengguna']);
+        Route::patch('/pengguna/{pengguna}/status', [PenggunaController::class, 'ubahStatus'])->name('pengguna.status');
     });
 
     Route::get('/rekap-mekanisme/{rekap}/ekspor', [RekapMekanismeController::class, 'ekspor'])
@@ -100,8 +101,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/periode', [PeriodeController::class, 'store'])->name('periode.store');
         Route::get('/monitoring', [MonitoringController::class, 'index'])->name('monitoring');
         Route::get('/validasi', [ValidasiLaporanController::class, 'index'])->name('validasi');
-        Route::get('/perubahan-pegawai', [StubController::class, 'show'])->name('perubahan-pegawai')
-            ->defaults('judul', 'Ringkasan Perubahan Pegawai');
+        Route::get('/perubahan-pegawai', [PerubahanPegawaiController::class, 'index'])->name('perubahan-pegawai');
         Route::get('/apel', [ApelKorwilController::class, 'index'])->name('apel');
         Route::put('/apel', [ApelKorwilController::class, 'update'])->name('apel.update');
 

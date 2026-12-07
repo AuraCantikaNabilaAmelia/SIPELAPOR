@@ -21,7 +21,8 @@ class AkurasiRekapTest extends TestCase
     private const BARIS = [
         'KORWILCAM' => 'Korwilcam', 'KASUBAG' => 'Kasubag', 'PENGTK' => 'Pengawas TK', 'PENGSD' => 'Penilik', 'STAF' => 'Staf',
         'KS' => 'Ka. SD Negeri', 'GK' => 'Guru Kelas', 'MULOK' => 'Guru Kelas', 'PJOK' => 'Guru OR', 'GPAI' => 'Guru PAI',
-        'GPAK' => 'Guru A. Kristen', 'TDK' => 'Teknis SD', 'PNJ' => 'Penjaga SD',
+        'GPAK' => 'Guru A. Kristen', 'GPAKAT' => 'Guru A.Katolik', 'GPAH' => 'Guru A. Hindu', 'GPAB' => 'Guru A. Budha',
+        'TDK' => 'Teknis SD', 'PNJ' => 'Penjaga SD',
     ];
 
     public function test_hasil_generate_sesuai_hitungan_manual_dari_data_seeder(): void

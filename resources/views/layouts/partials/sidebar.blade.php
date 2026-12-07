@@ -82,7 +82,7 @@
             <p class="px-3 pb-1 text-xs font-medium text-ink-400">Administrasi</p>
             <div class="flex flex-col gap-1">
                 <a href="{{ route('admin.impor.index') }}" class="{{ $item('admin.impor.*') }}">Impor Data Pegawai</a>
-                <a href="{{ route('admin.pengguna') }}" class="{{ $item('admin.pengguna') }}">Kelola Pengguna &amp; Peran</a>
+                <a href="{{ route('admin.pengguna.index') }}" class="{{ $item('admin.pengguna.*') }}">Kelola Pengguna &amp; Peran</a>
             </div>
         </div>
     @endrole

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\Middleware\SetSekolahAktif;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,7 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
         ]);
 
-        $middleware->appendToGroup('web', SetSekolahAktif::class);
+        $middleware->appendToGroup('web', [PastikanAkunAktif::class, SetSekolahAktif::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

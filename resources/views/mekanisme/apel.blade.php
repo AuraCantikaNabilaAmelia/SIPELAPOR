@@ -10,9 +10,7 @@
             <x-select name="periode_id" label="Periode" :options="$opsiPeriode" :value="$periode->id" onchange="this.form.submit()" />
         </form>
 
-        @if ($errors->any())
-            <x-alert variant="danger" class="mb-4">{{ $errors->first() }}</x-alert>
-        @endif
+        <x-daftar-error />
 
         @if ($terkunci)
             <x-alert variant="warning" class="mb-4">Rekap Mekanisme {{ $periode->label() }} sudah diajukan, lampiran Apel tidak bisa diubah lagi.</x-alert>

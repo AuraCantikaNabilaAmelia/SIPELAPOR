@@ -11,22 +11,11 @@
         </x-card>
 
         <x-card title="2. Unggah Berkas">
-            @if ($errors->any())
-                <x-alert variant="danger" class="mb-4">
-                    <ul class="list-inside list-disc">
-                        @foreach ($errors->all() as $pesan)
-                            <li>{{ $pesan }}</li>
-                        @endforeach
-                    </ul>
-                </x-alert>
-            @endif
+            <x-daftar-error :kecuali="['berkas']" />
 
             <form method="POST" action="{{ route('admin.impor.preview') }}" enctype="multipart/form-data" class="space-y-4">
                 @csrf
-                <div>
-                    <x-input-label for="berkas" value="Berkas Excel (.xlsx)" />
-                    <input id="berkas" name="berkas" type="file" accept=".xlsx,.xls" required class="form-control mt-1 block w-full">
-                </div>
+                <x-input name="berkas" type="file" label="Berkas Excel (.xlsx)" accept=".xlsx,.xls" required />
                 <x-button>Pratinjau Data</x-button>
             </form>
         </x-card>

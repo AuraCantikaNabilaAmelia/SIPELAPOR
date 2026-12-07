@@ -1,13 +1,5 @@
 <x-app-layout title="Data Referensi">
-    @if ($errors->any())
-        <x-alert variant="danger" class="mb-4">
-            <ul class="list-inside list-disc">
-                @foreach ($errors->all() as $pesan)
-                    <li>{{ $pesan }}</li>
-                @endforeach
-            </ul>
-        </x-alert>
-    @endif
+    <x-daftar-error />
 
     <div class="mb-4 flex flex-wrap gap-2">
         @foreach ($daftarJenis as $kunci => $info)

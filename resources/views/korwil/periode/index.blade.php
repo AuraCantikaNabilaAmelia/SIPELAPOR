@@ -1,13 +1,5 @@
 <x-app-layout title="Kelola Periode">
-    @if ($errors->any())
-        <x-alert variant="danger" class="mb-4">
-            <ul class="list-inside list-disc">
-                @foreach ($errors->all() as $pesan)
-                    <li>{{ $pesan }}</li>
-                @endforeach
-            </ul>
-        </x-alert>
-    @endif
+    <x-daftar-error />
 
     <div class="mb-4 flex justify-end">
         <x-button type="button" x-data="" x-on:click="$dispatch('open-modal', 'buka-periode')">

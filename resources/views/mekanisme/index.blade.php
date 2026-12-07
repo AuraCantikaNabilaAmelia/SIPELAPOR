@@ -21,9 +21,7 @@
             </div>
         </div>
 
-        @if ($errors->any())
-            <x-alert variant="danger" class="mb-4">{{ $errors->first() }}</x-alert>
-        @endif
+        <x-daftar-error />
 
         @if ($rekap?->isDraft() && $rekap->catatan)
             <x-alert variant="warning" class="mb-4">
